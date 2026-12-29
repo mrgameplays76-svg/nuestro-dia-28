@@ -37,7 +37,7 @@ export function salon({paper,node,p,btn,list,board,names,entries,read,write,send
  const pick=a=>a[Math.floor(Math.random()*a.length)]
  function screen(title){
  off();off=()=>{};paper.replaceChildren();turn=0;done=false
- const r=node('div','',paper,'grid12');btn('‹ Salón',menu,r);btn('Arcade',back,r);node('h2',title);msg=p('');msg.setAttribute('role','status')
+ const r=node('div','',paper,'grid12');if(title!=='Salón de juegos')btn('‹ Salón',menu,r).className='salonBack51';node('h2',title);msg=p('');msg.setAttribute('role','status')
  }
  function end(i,t=''){
  if(done)return;done=true

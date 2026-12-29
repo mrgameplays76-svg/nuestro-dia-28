@@ -1,4 +1,4 @@
-const version='dia28-loft5-01', root=self.registration.scope;
+const version='dia28-nav51-01', root=self.registration.scope;
 const files=['./','index.html','unlock.js','shell.js','hogar.js','hogar.css','universo.css','universo.js','loft.js','salon.js','casa.webp','remake.css','sur.webp','iso.js','town.css','town.js','world.js','live.js','games.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version);

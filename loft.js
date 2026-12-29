@@ -88,7 +88,7 @@ function load(){
 export function enter({api,names,night,reduced,day=()=>new Date().toISOString().slice(0,10),op}){
  const d=document,dlg=d.createElement('dialog')
  dlg.id='loft5';dlg.setAttribute('aria-label','Nuestro día 28 Online')
- dlg.innerHTML=`<header><div><small>J ✦ C　 /　 ONLINE　 05</small><strong>La casita</strong></div><button data-a="swap">Ir al club</button><button data-a="close" aria-label="Volver al hogar">✕</button></header>
+ dlg.innerHTML=`<header><div><small>J ✦ C　 /　 ONLINE　 05</small><strong>La casita</strong></div><button data-a="swap">Ir al club</button><button data-a="close" aria-label="Volver al inicio">Inicio</button></header>
  <section><canvas width="448" height="320" aria-label="Piso interactivo"></canvas></section>
  <footer><aside></aside><small role="status"></small><div><select aria-label="Elegir destino"></select><button data-a="go">Ir</button><button data-a="dance">♪ Bailar</button><button data-a="hug">♡</button></div>
  <form><input maxlength="48" aria-label="Mensaje" placeholder="Entren los dos para conversar" disabled><button disabled>Enviar</button></form></footer>`
@@ -161,6 +161,7 @@ export function enter({api,names,night,reduced,day=()=>new Date().toISOString().
  q('[data-a=hug]').onclick=()=>{if(present()&&peer.room===+club&&!around(pos).includes(peer.pos)){const n=around(peer.pos).find(i=>!items.includes(i)&&route(pos,i,items));if(n!=null)go(n)}act('♥')}
  q('[data-a=close]').onclick=()=>dlg.close()
  q('form').onsubmit=e=>{e.preventDefault();if(!present()||!input.value.trim())return;chat=input.value.trim();input.value='';chatUntil=Date.now()+6000;send()}
+ dlg.oncancel=e=>{if(club){e.preventDefault();q('[data-a=swap]').click()}}
  dlg.onkeydown=e=>{
  e.stopPropagation();if(e.target===input||e.target===select)return
  const delta={arrowup:-8,w:-8,arrowdown:8,s:8,arrowleft:-1,a:-1,arrowright:1,d:1}[e.key.toLowerCase()]

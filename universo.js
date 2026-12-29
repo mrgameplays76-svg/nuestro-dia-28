@@ -8,12 +8,18 @@ export function mount(h){
  const top=el('div',shell,'','top4'),home=btn(top,'⌂',()=>show()),time=el('b',top),close=btn(top,'✕',()=>shell.close())
  close.setAttribute('aria-label','Cerrar celular');home.setAttribute('aria-label','Escritorio')
  const body=el('div',shell,'','body4'),tip=el('div',shell,'','tip4');tip.setAttribute('role','status')
- const launcher=btn(room,'▣  Celular',()=>show(),'launch4')
+ const launcher=btn(room,'▣  Celular',()=>{links.hidden=true;show()},'launch4')
  const setTip=t=>{tip.textContent=t}
  let active='',clean=()=>{},theme=read('theme4',0),drawing
- const go=fn=>()=>{shell.close();links.hidden=true;fn()}
- const visit=name=>()=>{shell.close();if(d.querySelector('#town12')?.open)W.town28(name);else town(name)}
- const launch=fn=>()=>{shell.close();if(d.querySelector('#town12')?.open)fn();else leave(()=>I().launch(fn))}
+ const go=fn=>()=>{fn();setTip(hint.textContent||'Listo')}
+ const launch=fn=>()=>{
+ if(!d.querySelector('#town12')?.open)return I().launch(fn)
+ const page=active,offset=body.scrollTop;shell.close()
+ I().fromPhone(fn,()=>{show(page);body.scrollTop=offset})
+ }
+ const visit=name=>launch(()=>W.town28(name))
+ W.closePhone51=()=>{if(shell.open)shell.close()}
+ shell.oncancel=e=>{if(active){e.preventDefault();show()}}
  const title=t=>el('h2',body,t),p=t=>el('p',body,t),grid=()=>el('div',body,'','apps4'),button=(t,f,parent=body)=>btn(parent,t,f)
  function input(text,limit=100){const x=el('input',body);x.placeholder=text;x.setAttribute('aria-label',text);x.maxLength=limit;return x}
  function refresh(){
@@ -22,17 +28,17 @@ export function mount(h){
  }
  function show(page=''){
  if(!I()){hint.textContent='Abriendo la isla…';return}
- clean();clean=()=>{};active=page;body.replaceChildren();setTip('');links.hidden=true
+ clean();clean=()=>{};active=page;body.replaceChildren();setTip('')
  shell.style.setProperty('--bg4',themes[theme]);if(!shell.open)shell.showModal()
  refresh();body.scrollTop=0
  if(page)title(page)
  if(pages[page])pages[page]();else desktop()
  }
- shell.onclose=()=>{clean();clean=()=>{};active='';drawing=null}
+ shell.onclose=()=>{if(shell.open)return;clean();clean=()=>{};active='';drawing=null}
  shell.addEventListener('keydown',e=>e.stopPropagation())
  W.phone4=show
  const apps=[
- ['✉','Messenger',go(chat)],['♫','Radio',go(()=>openRadio())],['⚄','Salón',launch(()=>I().play())],['⌖','Mapa',visit('atlas')],
+ ['✉','Messenger'],['♫','Radio',()=>openRadio()],['⚄','Salón',launch(()=>I().play())],['⌖','Mapa',visit('atlas')],
  ['◉','Cámara'],['▧','Fotolog'],['♢','Paint'],['♡','Citas'],['☀','Casa'],['❀','Jardín'],['▦','Calendario',visit('dates')],['◈','Tienda'],
  ['✦','Perfil'],['✎','Notas'],['◫','Carpetas'],['♬','Listas'],['✧','Misiones',visit('quests')],['◷','Cápsulas',visit('capsules')],['♙','Contactos',visit('social')],['♻','Papelera']]
  function desktop(){
@@ -82,7 +88,7 @@ export function mount(h){
  const records=[...(await unpack(mine)).map(x=>({...x,mine:true})),...(await unpack(other))]
  if(!shell.open||active!==page)return
  if(type!=='trash'){
- if(type==='pic')button('＋ Subir fotografía',go(()=>leave(()=>open(4))))
+ if(type==='pic')button('＋ Subir fotografía',()=>open(4))
  if(type==='date'){
  const suggestions=['Ir a San Fabián','Arcade en Plaza Sur','Hamburguesas para dos','Picnic en la playa','Noche de cine','Paseo al atardecer']
  const wheel=button('↻ Elegir al azar',()=>{field.value=suggestions[Math.floor(Math.random()*suggestions.length)];if(!reduced)wheel.animate([{transform:'rotate(-4deg)'},{transform:'rotate(2deg)'},{transform:'none'}],{duration:350})})
@@ -232,7 +238,7 @@ export function mount(h){
  button('Guardar postal',()=>{if(!img.complete||!img.naturalWidth)return;const link=d.createElement('a');link.download='Postal-'+day()+'.png';link.href=a.toDataURL();link.click()})
  button('Fotografiar la isla',visit('camera'))
  }
- const pages={Cámara:booth,Perfil:profile,Casa:house,Tienda:shop,Carpetas:folders,Jardín:garden,Paint:paint,Fotolog:()=>journal('pic'),Papelera:()=>journal('trash'),Notas:()=>journal('note'),Citas:()=>journal('date'),Listas:lists}
+ const pages={Messenger:()=>chat(body,visit('social')),Cámara:booth,Perfil:profile,Casa:house,Tienda:shop,Carpetas:folders,Jardín:garden,Paint:paint,Fotolog:()=>journal('pic'),Papelera:()=>journal('trash'),Notas:()=>journal('note'),Citas:()=>journal('date'),Listas:lists}
  // A single source, filters before the existing master fader and analyser.
  const bands=[60,230,910,3600,12000],levels=read('bands4',[0,0,0,0,0]);let filters=[],context,preamp
  function eq(){
@@ -319,7 +325,7 @@ export function mount(h){
  if(live()==='guest')return setTip('El DJ elige la lista.')
  const ids=a.ids.filter(available);if(!ids.length)return setTip('Elige una canción.')
  if(shuffle)for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
- let i=0;W.listNext4=()=>ids[++i%ids.length];shell.close();openRadio();play(ids[0])
+ let i=0;W.listNext4=()=>ids[++i%ids.length];openRadio();play(ids[0])
  }
  button('▶ Reproducir',()=>run(false),section);button('Mezclar',()=>run(true),section);button('Eliminar lista',()=>{if(confirm('¿Quitar la lista y conservar las canciones?')){pl.splice(pl.indexOf(a),1);write('playlists4',pl);W.stopList4();show('Listas')}},section)
  for(const t of songlib){
@@ -329,7 +335,7 @@ export function mount(h){
  }
  }
  p('Las más escuchadas')
- for(const t of songlib.filter(t=>counts[t.id]).sort((a,b)=>counts[b.id]-counts[a.id]).slice(0,8))button(counts[t.id]+' × '+t.title,()=>{shell.close();openRadio();play(t.id)})
+ for(const t of songlib.filter(t=>counts[t.id]).sort((a,b)=>counts[b.id]-counts[a.id]).slice(0,8))button(counts[t.id]+' × '+t.title,()=>{openRadio();play(t.id)})
  }
  W.stopList4=()=>{W.listNext4=null}
 }

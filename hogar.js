@@ -20,16 +20,28 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const links=el('div',room,'','links28');links.hidden=true
  const link=()=>window.fmLink28?.status()||{}
  let returnRoom=false,lighting=read('cabinLight','auto'),lastDay='',days=0
+ let lastPort=null
  function showRoom(){
  musicMode(false);op.classList.add('atHome28');room.hidden=false;main.hidden=true;links.hidden=true;op.scrollTop=0
- if(!op.open)op.showModal();requestAnimationFrame(center);window.refresh3?.()
+ if(!op.open)op.showModal();requestAnimationFrame(()=>{if(lastPort==null)center();else port.scrollLeft=lastPort});window.refresh3?.()
  d.body.style.overflow='hidden';updateRoom()
  }
  function leave(fn,back=true){
- returnRoom=back;op.close();fn()
+ lastPort=port.scrollLeft;returnRoom=back;op.close();fn()
  }
- function town(k,fallback=0){leave(()=>window.town28?window.town28(k):open(fallback))}
- function action(i){leave(actions[i],i!==0)}
+ function town(k,fallback=0){if(window.town28)return window.town28(k);leave(()=>open(fallback))}
+ function action(i){
+ if(window.town28&&[1,2,5,7,8].includes(i))return actions[i]()
+ leave(actions[i],i!==0)
+ }
+ window.beginStory51=()=>{returnRoom=false;lastPort=port.scrollLeft;if(op.open)op.close()}
+ window.home51=()=>{
+ returnRoom=false
+ if(!op.open)write('resume28',scene())
+ for(const layer of ['#fm28','#loft5','.phone4','#town12']){const x=$(layer);if(x?.open)x.close()}
+ if(op.open){lastPort=port.scrollLeft;links.hidden=true}
+ showRoom()
+ }
  function light(){lighting=({auto:'dusk',dusk:'night',night:'day',day:'auto'})[lighting];write('cabinLight',lighting);updateRoom();hint.textContent='Ambiente · '+({auto:'Hora de Chile',night:'Noche',day:'Día',dusk:'Atardecer'})[lighting]}
  const spots=[
  ['Nuestra historia',50,80,26,17,()=>action(0)],
@@ -55,12 +67,14 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const a=read('pet10',null);pet.textContent=a&&!a.sleep?a.icon:''
  const l=link();people.textContent=invite>Date.now()?'♥ Radio':l.invite?'Invitación':l.near?'● Los dos':l.who?'Mi perfil':'Conectar'
  }
- function shortcuts(){links.classList.remove('pc3');
+ function shortcuts(extra=false){links.classList.remove('pc3');
  links.dataset.chat='';links.replaceChildren();links.hidden=false
- const title=el('div',links,'','title28');el('strong',title,'Accesos rápidos');btn(title,'Cerrar',()=>links.hidden=true)
+ const title=el('div',links,'','title28');el('strong',title,extra?'Más opciones':'Accesos rápidos');btn(title,extra?'‹ Volver':'Cerrar',()=>extra?shortcuts():links.hidden=true)
  const g=el('div',links,'','grid28')
- for(const [t,,,,,fn] of spots)btn(g,t,()=>{links.hidden=true;fn()})
- for(const [t,fn] of [['Celular',()=>window.phone4?.()],['Vestidor',()=>town('closet')],['Clima',climate],['Avatares',pose],['Tienda',()=>town('market')],['La casita',()=>town('house',6)],['Cápsulas',()=>town('capsules')],['Nuestro año',()=>action(8)],['Ajustes',()=>action(6)],['Los dos',()=>town('social',7)],['Menú clásico',classic]])btn(g,t,()=>{links.hidden=true;fn()})
+ const items=extra?spots.slice(7):spots.slice(0,7)
+ for(const [t,,,,,fn] of items)btn(g,t,fn)
+ if(!extra){btn(g,'Más opciones',()=>shortcuts(true));return}
+ for(const [t,fn] of [['Vestidor',()=>town('closet')],['Clima',climate],['Avatares',pose],['Tienda',()=>town('market')],['La casita',()=>town('house',6)],['Cápsulas',()=>town('capsules')],['Nuestro año',()=>action(8)],['Ajustes',()=>action(6)],['Los dos',()=>town('social',7)],['Menú clásico',classic]])btn(g,t,fn)
  }
  function computer(){
  links.dataset.chat='';links.replaceChildren();links.hidden=false
@@ -87,11 +101,11 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const tune=btn(mini,'Radio 28 FM',()=>openRadio())
  const next=btn(mini,'▶▶',()=>{if(!skipCue(1))advance()});next.setAttribute('aria-label','Siguiente canción')
  const topBack=btn(op,'‹ Nuestro hogar',showRoom,'toCabin28')
- function classic(){room.hidden=true;op.classList.remove('atHome28');musicMode(false)}
+ function classic(){links.hidden=true;room.hidden=true;op.classList.remove('atHome28');musicMode(false)}
  home.textContent='⌂ Hogar';home.setAttribute('aria-label','Volver al hogar')
- home.onclick=()=>{write('resume28',scene());returnRoom=false;showRoom()}
+ home.onclick=window.home51
  main.querySelectorAll('nav button').forEach((b,i)=>{b.onclick=()=>i===4?openRadio():action(i)})
- op.oncancel=e=>{e.preventDefault();if(!links.hidden)links.hidden=true;else if(room.hidden)showRoom();else shortcuts()}
+ op.oncancel=e=>{e.preventDefault();if(!links.hidden)links.hidden=true;else if(room.hidden)showRoom()}
  d.addEventListener('close',e=>{
  if(!returnRoom||e.target===op||e.target.id==='fm28')return
  setTimeout(()=>{if(returnRoom&&!d.querySelector('dialog[open]')){returnRoom=false;showRoom()}},40)
@@ -518,7 +532,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  sound.subscribe(a=>{duo.classList.toggle('dance3',a.enabled&&!reduced)})
  let last='',i=0
  function refresh(){
- if(!op.open||room.hidden||d.hidden||dialog.open)return
+ if(!op.open||room.hidden||d.hidden||dialog.open||$('#town12')?.open||$('#loft5')?.open)return
  const looks=window.roomStyle3?.()
  if(looks&&JSON.stringify(looks)!==last){
  last=JSON.stringify(looks)
@@ -550,7 +564,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  function receiveChat(v){
  if(typeof v.chat!=='string')return
  const list=sessions.get('messages');list.push(['♥',v.chat.slice(0,280)]);if(list.length>60)list.shift()
- if(!links.hidden&&links.dataset.chat==='yes')drawMessages()
+ if(sessions.get('list')?.isConnected)drawMessages()
  else{sessions.get('mail').textContent='✉ •';hint.textContent='Tienes un mensaje'}
  }
  function drawMessages(){
@@ -558,18 +572,23 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  for(const [who,t] of sessions.get('messages'))el('p',list,who+'  ·  '+t)
  list.scrollTop=list.scrollHeight
  }
- function chat(){
+ function chat(parent,contact){
+ if(!parent?.append)parent=null
+ if(!parent){
+
  links.dataset.chat='';links.replaceChildren();links.hidden=false;links.dataset.chat='yes';links.classList.add('pc3')
  sessions.get('mail').textContent='✉'
  const title=el('div',links,'','title28');el('strong',title,'Messenger');btn(title,'Cerrar',()=>links.hidden=true)
- const label=el('p',links,link().near?'● En línea · Mensajes de esta sesión':'Conéctense en «Los dos» para conversar.')
- const list=el('div',links,'','messages3');sessions.set('list',list);drawMessages()
- const input=el('input',links);input.placeholder='Escribe algo…';input.maxLength=280
+ }
+ const host=parent||links
+ const label=el('p',host,link().near?'● En línea · Mensajes de esta sesión':'Conéctense en «Los dos» para conversar.')
+ const list=el('div',host,'','messages3');sessions.set('list',list);drawMessages()
+ const input=el('input',host);input.placeholder='Escribe algo…';input.maxLength=280
  const submit=()=>{const t=input.value.trim();if(!t)return
  if(!link().near){label.textContent='Tu pareja aún no está conectada.';return}
  send({chat:t});const a=sessions.get('messages');a.push(['Yo',t]);if(a.length>60)a.shift();input.value='';drawMessages()}
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')submit()}
- btn(links,'Enviar',submit);btn(links,'Zumbido',()=>{if(link().near)send({buzz:true});else label.textContent='Tu pareja está desconectada.'});btn(links,'Mi estado',()=>window.phone4?.('Perfil'));btn(links,'Los dos',()=>town('social',7))
+ btn(host,'Enviar',submit);btn(host,'Zumbido',()=>{if(link().near)send({buzz:true});else label.textContent='Tu pareja está desconectada.'});btn(host,'Mi estado',()=>window.phone4?.('Perfil'));btn(host,'Los dos',contact||(()=>town('social',7)))
  }
 
 }
