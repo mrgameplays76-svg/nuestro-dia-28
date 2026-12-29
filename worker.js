@@ -1,4 +1,4 @@
-const version='dia28-9-0', root=self.registration.scope;
+const version='dia28-10-0', root=self.registration.scope;
 const files=['./','index.html','unlock.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version);
