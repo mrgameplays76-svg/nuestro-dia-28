@@ -22,7 +22,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  let returnRoom=false,lighting=read('cabinLight','auto'),lastDay='',days=0
  function showRoom(){
  musicMode(false);op.classList.add('atHome28');room.hidden=false;main.hidden=true;links.hidden=true;op.scrollTop=0
- if(!op.open)op.showModal();requestAnimationFrame(center)
+ if(!op.open)op.showModal();requestAnimationFrame(center);window.refresh3?.()
  d.body.style.overflow='hidden';updateRoom()
  }
  function leave(fn,back=true){
@@ -50,23 +50,23 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const stamp=calendar().stamp,now=format.format(new Date()),h=Number(now.split(':')[0])
  if(lastDay!==stamp){days=Math.max(0,Math.floor((Date.parse(stamp)-Date.UTC(2026,6,28))/86400000));lastDay=stamp}
  clock.textContent=now+'  ·  '+days+' días juntos'
- stage.dataset.light=lighting==='auto'?(h<7||h>=21?'night':h>=17?'dusk':'day'):lighting
+ stage.dataset.light=stage.dataset.sky==='stars'?'night':lighting==='auto'?(h<7||h>=21?'night':h>=17?'dusk':'day'):lighting
  room.classList.toggle('special28',stamp.endsWith('-28'))
  const a=read('pet10',null);pet.textContent=a&&!a.sleep?a.icon:''
  const l=link();people.textContent=invite>Date.now()?'♥ Radio':l.invite?'Invitación':l.near?'● Los dos':l.who?'Mi perfil':'Conectar'
  }
- function shortcuts(){
- links.replaceChildren();links.hidden=false
+ function shortcuts(){links.classList.remove('pc3');
+ links.dataset.chat='';links.replaceChildren();links.hidden=false
  const title=el('div',links,'','title28');el('strong',title,'Accesos rápidos');btn(title,'Cerrar',()=>links.hidden=true)
  const g=el('div',links,'','grid28')
  for(const [t,,,,,fn] of spots)btn(g,t,()=>{links.hidden=true;fn()})
- for(const [t,fn] of [['La casita',()=>town('house',6)],['Cápsulas',()=>town('capsules')],['Nuestro año',()=>action(8)],['Ajustes',()=>action(6)],['Los dos',()=>town('social',7)],['Menú clásico',classic]])btn(g,t,()=>{links.hidden=true;fn()})
+ for(const [t,fn] of [['Vestidor',()=>town('closet')],['Clima',climate],['Avatares',pose],['Tienda',()=>town('market')],['La casita',()=>town('house',6)],['Cápsulas',()=>town('capsules')],['Nuestro año',()=>action(8)],['Ajustes',()=>action(6)],['Los dos',()=>town('social',7)],['Menú clásico',classic]])btn(g,t,()=>{links.hidden=true;fn()})
  }
  function computer(){
- links.replaceChildren();links.hidden=false
- const title=el('div',links,'','title28');el('strong',title,'Computador');btn(title,'Cerrar',()=>links.hidden=true)
+ links.dataset.chat='';links.replaceChildren();links.hidden=false
+ links.classList.add('pc3');const title=el('div',links,'','title28');el('strong',title,'Inicio  ·  PC 28');btn(title,'Cerrar',()=>links.hidden=true)
  const g=el('div',links,'','grid28')
- for(const [t,f] of [['Ajustes',()=>action(6)],['Perfil y capítulos',()=>leave(()=>open(7))],['Fotos y respaldos',()=>leave(()=>open(4))],['Personalizar la casa',()=>town('house',6)]])btn(g,t,f)
+ for(const [t,f] of [['✉ Messenger',chat],['▤ Mis documentos',()=>town('capsules')],['♫ Reproductor',()=>openRadio()],['▧ Fotografías',()=>action(2)],['▦ Calendario',()=>action(7)],['◆ Arcade',()=>action(5)],['⚙ Ajustes',()=>action(6)],['Perfil y capítulos',()=>leave(()=>open(7))],['Fotos y respaldos',()=>leave(()=>open(4))],['Personalizar la casa',()=>town('house',6)]])btn(g,t,f)
  }
  for(const [title,x,y,w,h,fn] of spots){
  const b=btn(stage,'',fn,'spot28');b.setAttribute('aria-label',title);b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
@@ -75,6 +75,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const people=btn(nav,'Conectar',()=>invite>Date.now()?openRadio(true):town('social',7))
  btn(nav,'Accesos ☰',()=>links.hidden?shortcuts():links.hidden=true)
  const mini=el('div',foot,'','deck28')
+ window.power3=()=>power()
  const toggle=btn(mini,'▶',()=>power());toggle.setAttribute('aria-label','Reproducir o pausar radio')
  const tune=btn(mini,'Radio 28 FM',()=>openRadio())
  const next=btn(mini,'▶▶',()=>advance());next.setAttribute('aria-label','Siguiente canción')
@@ -90,14 +91,24 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  },true)
  function center(){if(port.clientWidth)port.scrollLeft=Math.max(0,(stage.clientWidth-port.clientWidth)*.51)}
  addEventListener('resize',center,{passive:true})
- const freqs=[['28.0','Nuestra historia',[0,1,2]],['88.5','Vice Nights',[2,0]],['92.3','Los Santos',[]],['96.7','Pixel Love',[0,1]],['101.5','Habitación Verde',[1,2]],['104.8','Carretera al Sur',[2,1,0]]]
+ const freqs=[['28.0','Nuestra historia',[0,1,2]],['88.5','Vice Nights',[2,0]],['92.3','Los Santos',[]],['96.7','Pixel Love',[0,1]],['101.5','Habitación Verde',[1,2]],['104.8','Carretera al Sur',[2,1,0]],['107.1','Santiago Nights'],['108.0','Corazón 28'],['MIX','Mezcla 28']]
+ const headers=['Privada','Synthpop','Hip hop','Electropop','Lo-fi','Country rock','Urbana','Romántica','Todas']
+ const discs=['#c6ecac','#fc9aca','#ffb56d','#cba5ff','#a4efbd','#e1c497','#62deeb','#ff998f','#f5df8e']
+ const originals=[
+ ['a0',1,'Luces del puerto'],['a1',2,'Vuelta a la manzana'],['a2',3,'Un crédito más'],
+ ['b0',4,'Lluvia en la ventana'],['b1',5,'Camino de ripio'],['b2',6,'Último tren a Nos'],
+ ['c0',7,'Al otro lado del puente'],['c1',4,'Tarde de domingo'],['c2',1,'Neón en el retrovisor'],
+ ['d0',2,'Bajo los edificios'],['d1',3,'Partida guardada'],['d2',5,'Rumbo a San Fabián'],
+ ['e0',6,'Santiago a medianoche'],['e1',7,'El día veintiocho']
+ ].map(([code,n,title])=>({id:'fm-'+code,url:new URL('fm/'+code+'.mp3',d.baseURI).href,title,station:n,artist:'Radio 28 · '+freqs[n][1],mood:[0,2,0,0,1,2,2,1][n]}))
+ const dead=new Set()
  const built=sound.tracks.map((t,i)=>({id:t.key,title:t.title,artist:t.artist,mood:i}))
  const extras=new Map(),cache=new Map(),sessions=new Map()
- let station=Math.max(0,Math.min(5,+read('tune28',0)||0)),bag=read('bag28',[]),favorites=read('stars28',[]),history=read('played28',[]),queue=read('queue28',[]),chosen=read('lastFM',''),mode='songs',auto=false,seq=0,loading=true,store=null,live='',voted=false,votePeer=false,invite=0,inviting=0,remoteAt=0,notice='',lastSong='',anim=0
- const find=id=>built.find(t=>t.id===id)||extras.get(id)
- const available=id=>!!(extras.has(id)||window.localTracks[id])
- const library=()=>[...built,...extras.values()]
- const pool=()=>library().filter(t=>available(t.id)&&(station===0||(t.extra?t.station===station:freqs[station][2].includes(t.mood)))).map(t=>t.id)
+ let station=Math.max(0,Math.min(8,+read('dial3',8)||0)),bag=read('bag28',[]),favorites=read('stars28',[]),history=read('played28',[]),queue=read('queue28',[]),chosen=read('lastFM',''),mode='songs',auto=false,seq=0,loading=true,store=null,live='',voted=false,votePeer=false,invite=0,inviting=0,remoteAt=0,notice='',lastSong='',anim=0
+ const find=id=>built.find(t=>t.id===id)||extras.get(id)||originals.find(t=>t.id===id)
+ const available=id=>!dead.has(id)&&!!(find(id)?.url||extras.has(id)||window.localTracks[id])
+ const library=()=>[...built,...extras.values(),...originals]
+ const pool=()=>library().filter(t=>available(t.id)&&(station===8?!!t.url:(t.station??0)===station)).map(t=>t.id)
  const current=()=>{const a=sound.snapshot();return a.extraId||a.key}
  const dialog=el('dialog',d.body);dialog.id='fm28';dialog.setAttribute('aria-label','Radio 28 FM')
  dialog.innerHTML='<div class="fmTop"><strong>Radio 28 <i>FM</i></strong><button class="fmClose" aria-label="Cerrar radio">✕</button></div><div class="receiver"><div class="grille"></div><div class="lcd"><div class="signal"></div><div class="tuning"></div><b></b><small></small><div class="eq"></div></div><div class="grille"></div></div><div class="dial28"></div><div class="keys28"></div><div class="vol28"><label>Volumen <input aria-label="Volumen" type="range" min="0" max="100"></label><span></span></div><div class="info28" role="status"></div><div class="fmTabs"></div><div class="library28"></div><div class="imports28"></div>'
@@ -113,27 +124,36 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }
  function animate(){if(!anim&&dialog.open&&!reduced&&!audio.paused)anim=requestAnimationFrame(meter)}
  q('.fmClose').onclick=()=>dialog.close()
- const dials=freqs.map(([n,t],i)=>{const b=btn(q('.dial28'),n,()=>selectStation(i));b.title=t;b.setAttribute('aria-label',n+' FM · '+t);return b})
+ const dials=freqs.map(([n,t],i)=>{const b=btn(q('.dial28'),n,()=>selectStation(i));el('small',b,t);b.title=t;b.setAttribute('aria-label',n+' FM · '+t);return b})
  const keys=q('.keys28')
+ const surprise=btn(q('.fmTop'),'↝ Al azar',()=>{let n=1+Math.floor(Math.random()*7);if(n===station)n=1+n%7;selectStation(n)})
+ const float=btn(d.body,'♫',()=>openRadio(),'float3')
+ float.setAttribute('aria-label','Abrir Radio 28 FM')
+ float.hidden=true
+ const syncFloat=()=>{float.hidden=!sound.snapshot().enabled||op.open||dialog.open||!!d.querySelector('dialog[open]')}
+ d.addEventListener('close',()=>setTimeout(syncFloat,60),true)
+ if(typeof MutationObserver!=='undefined')new MutationObserver(syncFloat).observe(d.body,{subtree:true,attributes:true,attributeFilter:['open']})
  btn(keys,'Anterior',()=>{const id=history.find(x=>x!==current()&&available(x));if(id)play(id);else say('Todavía no hay otra canción en el historial.')})
  const powerButton=btn(keys,'Encender',()=>power(),'power28')
  btn(keys,'Siguiente',()=>advance())
  const star=btn(keys,'♡',()=>{const id=chosen||pool()[0];if(!id||!available(id))return;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];write('stars28',favorites);render()})
- const tabs=Object.entries({songs:'Emisora',favorites:'Favoritas',queue:'Cola',history:'Historial',duo:'En pareja'}).map(([k,t])=>[k,btn(q('.fmTabs'),t,()=>{mode=k;render()})])
+ const tabs=Object.entries({songs:'Emisora',favorites:'Favoritas',queue:'Cola',history:'Historial',duo:'En pareja',web:'En vivo ↗'}).map(([k,t])=>[k,btn(q('.fmTabs'),t,()=>{mode=k;render()})])
  const file=el('input',dialog);file.type='file';file.multiple=true;file.hidden=true;file.accept='audio/*'
- btn(q('.imports28'),'＋ Agregar música',()=>{file.value='';file.click()})
+ btn(q('.imports28'),'＋ Música privada',()=>{file.value='';file.click()})
  const pack=btn(q('.imports28'),'Importar las tres canciones',()=>window.import28?.())
  audio.loop=false
  const volume=Math.min(1,Math.max(0,read('volFM',.72)));vol.value=Math.round(volume*100);sound.setVolume(volume)
  vol.oninput=()=>{sound.setVolume(+vol.value/100);write('volFM',+vol.value/100);q('.vol28 span').textContent=vol.value+'%'}
- const persist=()=>{write('queue28',queue);write('bag28',bag);write('played28',history);write('lastFM',chosen);write('tune28',station)}
+ const persist=()=>{write('queue28',queue);write('bag28',bag);write('played28',history);write('lastFM',chosen);write('dial3',station)}
  function status(){
- const a=sound.snapshot(),playing=a.enabled&&!a.failed,t=find(playing?current():chosen)||find(pool()[0])
- const title=t?.title||'Elige tu música'
- q('.tuning').textContent=freqs[station][0]+' FM  ·  '+freqs[station][1]
+ syncFloat();const a=sound.snapshot(),playing=a.enabled&&!a.failed,t=find(playing?current():chosen)||find(pool()[0])
+ const title=t?.title||'Elige tu música';float.textContent='♫  '+title
+ q('.tuning').textContent=freqs[station][1]+' · '+headers[station]
+ dialog.style.setProperty('--dial',discs[station]);q('.imports28').hidden=station===8||mode==='web';pack.hidden=station!==0
+ tune.textContent=title
  q('.lcd b').textContent=title;q('.lcd small').textContent=t?.artist||'Biblioteca del dispositivo'
  signal.textContent=(playing?'● EN EL AIRE':'○ EN PAUSA')+(live?'   /   2 OYENTES':'')+(live==='host'?'   /   DJ':'')
- powerButton.textContent=playing?'Pausar':chosen?'Reanudar':'Encender'
+ powerButton.textContent=playing?'Pausar':chosen?'Reanudar':'▶ Play'
  star.textContent=favorites.includes(t?.id)?'♥':'♡';star.setAttribute('aria-label','Marcar o quitar favorita')
  toggle.textContent=playing?'Ⅱ':'▶';tune.textContent=playing?title:'Radio 28 FM'
  q('.vol28 span').textContent=vol.value+'%'
@@ -145,6 +165,14 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  status();if(!dialog.open)return
  collection.replaceChildren()
  if(mode==='duo')return duo()
+ if(mode==='web'){
+ el('p',collection,'Chile en vivo · La radio de la habitación se pausa al abrir el reproductor oficial en otra pestaña.')
+ for(const [name,site] of [['LOS40','los40'],['Radioactiva','radioactiva'],['Futuro','futuro'],['Concierto','concierto'],['Corazón','corazon'],['Imagina','radioimagina']]){
+ const a=el('a',collection,name+' ↗','air3');a.href='https://envivo.'+site+'.cl/';a.target='_blank';a.rel='noopener noreferrer'
+ a.onclick=()=>{if(live)disconnect('Saliste de la sesión compartida.');++seq;auto=false;if(sound.snapshot().enabled)sound.toggle()}
+ }
+ return
+ }
  const ids=mode==='songs'?pool():mode==='queue'?queue:mode==='history'?history:favorites
  if(!ids.length)el('p',collection,mode==='songs'?'Agrega canciones a esta frecuencia desde tu dispositivo o elige otra emisora.':'Aquí aparecerán tus canciones.')
  ids.forEach((id,i)=>{
@@ -158,9 +186,9 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  })
  }
  function openRadio(pair=false){if(pair)mode='duo'
- if(!dialog.open)dialog.showModal()
+ if(!dialog.open)dialog.showModal();syncFloat()
  render();animate()
- if(loading)say('Recuperando canciones…')
+ if(loading&&station===0)say('Recuperando canciones…')
  else if(!notice)say(pool().length?'Aleatorio · Sin repetir hasta terminar la lista.':'Importa el paquete o agrega tus archivos de audio.')
  }
  window.openFM28=openRadio
@@ -172,7 +200,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }
  function selectStation(n){
  if(live==='guest')return say('El DJ controla la frecuencia.')
- if(station===n)return
+ if(station===n){mode='songs';render();if(!sound.snapshot().enabled)power();return}
  station=n;mode='songs';bag=[];persist();render()
  if(!pool().length){++seq;auto=false;if(sound.snapshot().enabled)sound.toggle();chosen='';persist();render();say('Esta emisora está vacía. Puedes agregarle tus canciones.');return}
  say('Sintonizando '+freqs[n][1]);advance(true)
@@ -183,15 +211,21 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(!t||!available(id)){openRadio();return say('Importa esta canción en tu dispositivo para escucharla.')}
  const ticket=++seq
  try{
- const url=t.extra?await source(t):null
+ const url=t.url||(t.extra?await source(t):null)
  if(ticket!==seq)return
  auto=true;chosen=id
  if(!bag.includes(id))bag.push(id)
  if(audio.ended&&current()===id)audio.currentTime=0
- const task=sound.select(t.mood,t.extra?{id,title:t.title,url}:null)
+ const task=sound.select(t.mood,url?{id,title:t.title,url}:null)
  await task
  if(ticket!==seq)return
- if(sound.snapshot().failed){auto=false;if(live==='guest')return disconnect('Pulsa Encender y acepta una nueva invitación.');return say('El navegador no pudo reproducirla. Prueba otro archivo o pulsa Encender.')}
+ if(sound.snapshot().failed){auto=false;
+ if(t.url&&audio.error&&live!=='guest'){
+ dead.add(id);if(pool().length)return advance(true)
+ if(station!==8){station=8;if(pool().length)return advance(true)}
+ dead.clear();return say('Sin conexión a las pistas. Pulsa Play para reintentar.')
+ }
+ if(live==='guest')return disconnect('Pulsa Encender y acepta una nueva invitación.');return say('El navegador no pudo reproducirla. Prueba otro archivo o pulsa Encender.')}
  if(at>0&&Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration-.05,at)
  say('Aleatorio · '+freqs[station][1]);render();broadcast()
  }catch{auto=false;say('No se pudo abrir el archivo en este dispositivo.')}
@@ -207,6 +241,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  function power(){
  if(live==='guest')return say('El DJ controla la reproducción. Puedes salir desde En pareja.')
  if(sound.snapshot().enabled){++seq;auto=false;sound.toggle();broadcast();return}
+ if(!pool().length){station=8;bag=[];mode='songs';render()}
  if(available(chosen)&&pool().includes(chosen)){
  const saved=read('positionFM',null)
  play(chosen,false,!audio.src&&saved?.id===chosen?saved.time:0)
@@ -256,7 +291,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  try{
  say('Preparando música · '+(imported+1)+' de '+list.length)
  const buf=await f.arrayBuffer(),id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')
- const meta={type:f.type,title:f.name.replace(/\.[^.]+$/,'').slice(0,110),artist:'Mi biblioteca',station:n,mood:[0,2,0,0,1,2][n]}
+ const meta={type:f.type,title:f.name.replace(/\.[^.]+$/,'').slice(0,110),artist:'Mi biblioteca',station:n,mood:[0,2,0,0,1,2,2,1,0][n]}
  const row={id,meta:await seal('title'+id,enc.encode(JSON.stringify(meta))),content:await seal(id,buf)}
  row.content.body=new Blob([row.content.body]);extras.set(id,{...meta,id,extra:true,content:row.content});imported++
  if(store){await store([row]);saved++}
@@ -276,7 +311,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }
  function duo(){
  const l=link()
- el('p',collection,live?(live==='host'?'Tú eres DJ.':'Estás escuchando con tu pareja.'):'Para escuchar juntos, ambos deben tener la misma canción en su dispositivo. Solo se sincronizan los controles.')
+ el('p',collection,live?(live==='host'?'Tú eres DJ.':'Estás escuchando con tu pareja.'):'Las emisoras originales funcionan sin importar música. Para las canciones privadas, ambos necesitan el mismo archivo.')
  if(live){
  btn(collection,'Dedicar esta canción ♥',()=>{send({love:current()});say('Dedicatoria enviada ♥')})
  btn(collection,'Votar para saltar',()=>{voted=true;send({vote:true});if(live==='host'&&votePeer){votePeer=voted=false;advance()}else say('Tu voto está listo.')})
@@ -290,12 +325,14 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }else btn(collection,'Invitar a escuchar',()=>{inviting=Date.now()+60000;send({invite:true});say('Invitación enviada por un minuto.')})
  }
  window.receiveFM28=v=>{
+ if(v.chat){receiveChat(v);return}
+ if(v.pose){setPose(v.pose,v.x);return}
  if(v.invite&&!live){invite=Date.now()+60000;mode='duo';updateRoom();msg('♥ Invitación a Radio 28 FM · En pareja');render();return}
  if(v.accept&&inviting>Date.now()){inviting=0;window.fmLink28.stop();live='host';broadcast();render();return}
  if(v.bye){live='';inviting=invite=0;msg('Se cerró la sesión en pareja.');render();return}
  if(!live)return
  if(v.handoff&&live==='guest'){live='host';broadcast();render()}
- if(v.love)msg('♥ Te dedicaron '+(find(v.love)?.title||'una canción'))
+ if(v.love){sessions.get('mail').textContent='♥';receiveChat({chat:'Te dedico '+(find(v.love)?.title||'esta canción')});msg('♥ Te dedicaron '+(find(v.love)?.title||'una canción'))}
  if(v.vote){votePeer=true;msg('Tu pareja quiere saltar la canción.');if(live==='host'&&voted){voted=votePeer=false;advance()}}
  if(live==='host'&&v.request){enqueue(v.request);msg('Pedido · '+(find(v.request)?.title||'Pista no disponible'))}
  if(live!=='guest'||!v.state||!freqs[v.station])return
@@ -314,5 +351,81 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(live==='host')broadcast()
  if(!d.hidden){updateRoom();if(dialog.open&&mode==='duo'&&!live&&link().near!==sessions.get('near')){sessions.set('near',link().near);render()}}
  },4000)
- showRoom();requestAnimationFrame(center)
+ init3();showRoom();requestAnimationFrame(center)
+ function init3(){
+ sessions.set('messages',[])
+ sessions.set('weather',read('weather3','clear'));stage.dataset.sky=sessions.get('weather')
+ el('div',stage,'','rain3')
+ const screen=el('img',stage,'','tv3');screen.alt=''
+ const duo=btn(stage,'',pose,'couple3');duo.setAttribute('aria-label','Avatares y gestos')
+ for(let i=0;i<2;i++){
+ const c=el('canvas',duo);c.width=32;c.height=46
+ sessions.set('canvas'+i,c)
+ }
+ sessions.set('duo',duo)
+ stage.addEventListener('click',e=>{
+ if(![stage,photo].includes(e.target))return
+ const box=stage.getBoundingClientRect()
+ const x=Math.max(7,Math.min(93,(e.clientX-box.left)/box.width*100))
+ duo.style.left=x+'%';duo.dataset.pose='walk'
+ if(link().near)send({pose:'walk',x})
+ })
+ const mail=btn(nav,'✉',chat,'mail3');mail.setAttribute('aria-label','Messenger');sessions.set('mail',mail)
+ sound.subscribe(a=>{duo.classList.toggle('dance3',a.enabled&&!reduced)})
+ let last='',i=0
+ function refresh(){
+ if(!op.open||room.hidden||d.hidden||dialog.open)return
+ const looks=window.roomStyle3?.()
+ if(looks&&JSON.stringify(looks)!==last){
+ last=JSON.stringify(looks)
+ for(let j=0;j<2;j++)window.drawRoom3(sessions.get('canvas'+j),looks[j])
+ }
+ const src=window.roomPhoto3?.(i++%9)
+ if(src&&!reduced)screen.src=src
+ }
+ setInterval(refresh,7500);window.refresh3=refresh
+ }
+ function climate(){
+ const weather={clear:'rain',rain:'stars',stars:'clear'}[stage.dataset.sky]||'clear'
+ if(stage.dataset.sky==='stars')lighting=read('cabinLight','auto');stage.dataset.sky=weather;updateRoom();write('weather3',weather)
+ hint.textContent=({clear:'Despejado',rain:'Lluvia en el sur',stars:'Noche de estrellas'})[weather]
+ 
+ }
+ function setPose(v,x){
+ const c=sessions.get('duo');if(!c)return
+ if(v==='walk'&&Number.isFinite(x))c.style.left=Math.max(7,Math.min(93,x))+'%'
+ if(['hug','dance','sit','walk'].includes(v))c.dataset.pose=v
+ }
+ function pose(){
+ links.dataset.chat='';links.hidden=false;links.replaceChildren();links.classList.remove('pc3')
+ const title=el('div',links,'','title28');el('strong',title,'Los dos');btn(title,'Cerrar',()=>links.hidden=true)
+ const grid=el('div',links,'','grid28')
+ for(const [k,t] of Object.entries({hug:'Abrazarse',dance:'Bailar',sit:'Sentarse',walk:'Pasear'}))btn(grid,t,()=>{links.hidden=true;setPose(k);if(link().near)send({pose:k});hint.textContent='Toca el suelo para caminar'})
+ btn(grid,'Vestidor',()=>{links.hidden=true;town('closet')})
+ }
+ function receiveChat(v){
+ if(typeof v.chat!=='string')return
+ const list=sessions.get('messages');list.push(['♥',v.chat.slice(0,280)]);if(list.length>60)list.shift()
+ if(!links.hidden&&links.dataset.chat==='yes')drawMessages()
+ else{sessions.get('mail').textContent='✉ •';hint.textContent='Tienes un mensaje'}
+ }
+ function drawMessages(){
+ const list=sessions.get('list');list.replaceChildren()
+ for(const [who,t] of sessions.get('messages'))el('p',list,who+'  ·  '+t)
+ list.scrollTop=list.scrollHeight
+ }
+ function chat(){
+ links.dataset.chat='';links.replaceChildren();links.hidden=false;links.dataset.chat='yes';links.classList.add('pc3')
+ sessions.get('mail').textContent='✉'
+ const title=el('div',links,'','title28');el('strong',title,'Messenger');btn(title,'Cerrar',()=>links.hidden=true)
+ const label=el('p',links,link().near?'● En línea · Mensajes de esta sesión':'Conéctense en «Los dos» para conversar.')
+ const list=el('div',links,'','messages3');sessions.set('list',list);drawMessages()
+ const input=el('input',links);input.placeholder='Escribe algo…';input.maxLength=280
+ const submit=()=>{const t=input.value.trim();if(!t)return
+ if(!link().near){label.textContent='Tu pareja aún no está conectada.';return}
+ send({chat:t});const a=sessions.get('messages');a.push(['Yo',t]);if(a.length>60)a.shift();input.value='';drawMessages()}
+ input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')submit()}
+ btn(links,'Enviar',submit);btn(links,'Los dos',()=>town('social',7))
+ }
+
 }

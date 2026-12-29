@@ -81,3 +81,58 @@
 }
 @media(max-height:570px){.bar28{top:4px}.foot28{bottom:4px}.brand28 small,.foot28>span{display:none}#opening .spot28 span{top:auto;bottom:60%}}
 @media(prefers-reduced-motion:reduce){#opening .stage28>img,#opening .spot28 span,#fm28 button{transition:none}}
+/* Remake 3 · radio y habitación */
+#fm28 .dial28{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#fm28 .dial28 button{font:bold 13px/1.2 monospace;padding:5px 1px;color:#f3d9b1;border-radius:10px}
+#fm28 .dial28 small{display:block;font:500 11px/1.3 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fm28 .dial28 button[aria-pressed=true],#fm28 .power28{background:var(--dial);color:#122f29}
+#fm28 .dial28 button:last-child{grid-row:1;grid-column:1}
+#fm28 .fmTop strong{font-size:clamp(18px,5vw,29px);flex:1}
+#fm28 .fmTop button{font-size:12px;padding:8px}
+#fm28 .fmTabs{overflow-x:auto;scrollbar-width:thin}
+#fm28 .fmTabs button{flex-shrink:0}
+#fm28 .tuning,#fm28 .signal{color:var(--dial)}
+#fm28 .eq i{background:var(--dial)}
+#fm28 .air3{color:#e9ffd5;display:inline-block;background:#fdfbd515;border-radius:14px;padding:10px;margin:2px;text-decoration:none;font-weight:600}
+#fm28 .song28:before{content:'';flex:none;width:30px;height:30px;border-radius:6px;background:radial-gradient(circle,#102427 6%,var(--dial) 7% 23%,#263231 24% 40%,#111b16 41% 60%,transparent 61%),linear-gradient(130deg,var(--dial),#574478)}
+#fm28 .song28:nth-child(even):before{filter:hue-rotate(80deg)}
+#fm28 .lcd{padding:8px 10px}
+#fm28 .receiver{margin:8px 0;padding:10px}
+#fm28 .library28{max-height:24dvh}
+.float3{position:fixed;z-index:40;bottom:max(20px,env(safe-area-inset-bottom));left:4%;background:#092c29ef;border:1px solid #dbebae70;color:#e3ffb5;font:600 13px system-ui;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:20px;padding:11px 16px;cursor:pointer}
+.float3[hidden],body.covered28 .float3{display:none!important}
+#opening .couple3{position:absolute;z-index:2;display:flex;background:none!important;border:0;padding:0;left:35%;top:68%;transform:translate(-50%,-100%);transition:left 1s ease;gap:4px}
+#opening .couple3 canvas{width:clamp(32px,6cqh,64px);height:auto;position:static;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 2px #1a160c7a)}
+#opening .couple3[data-pose=hug] canvas+canvas{margin-left:-29%}
+#opening .couple3[data-pose=hug]:after{content:'♥';position:absolute;top:-16px;left:38%;color:#ffafae;font-size:22px}
+#opening .couple3[data-pose=sit]{top:76%;left:18%!important}
+#opening .couple3[data-pose=sit] canvas{transform:scaleY(.82);transform-origin:bottom}
+#opening .tv3{position:absolute;left:80%;top:27%;width:16.8%;height:21.6%;clip-path:polygon(0 7%,100% 0,100% 72%,89% 74%,88% 100%,0 91%);object-fit:cover;opacity:.79;pointer-events:none}
+.tv3:not([src]){display:none}
+.rain3{position:absolute;left:37.4%;top:4.5%;width:34.8%;height:40%;border-radius:52% 52% 0 0/65% 65% 0 0;pointer-events:none;overflow:hidden}
+[data-sky=rain] .rain3{background:#21456659}
+[data-sky=stars] .rain3{background:linear-gradient(#061639df,#102f55ad,transparent)}
+[data-sky=rain] .rain3:after,[data-sky=stars] .rain3:after{content:'';position:absolute;inset:-65px 0 0;background:radial-gradient(ellipse 1px 9px at 22% 50%,#c6eef99e,transparent),radial-gradient(ellipse 1px 6px at 83% 18%,#c6eef999,transparent);background-size:32px 60px}
+[data-sky=stars] .rain3:after{background:radial-gradient(circle at 25% 31%,#fff5bd 1px,transparent 2px),radial-gradient(circle at 80% 40%,#fff .6px,transparent 1px);background-size:51px 67px,37px 43px}
+#opening .links28.pc3{border:3px solid #45759d;background:linear-gradient(156deg,#255f92,#257d92 58%,#548d74);border-radius:10px;box-shadow:0 22px 70px #0007}
+#opening .pc3 .title28{background:#163f70;margin:-12px -12px 14px;padding:6px 12px;border-radius:5px}
+#opening .pc3 .title28 strong{font:700 18px system-ui}
+#opening .pc3 button{border-radius:5px;background:#173e64a6}
+#opening .pc3 input{width:100%;padding:11px 10px;border:1px solid #9bd5ec;background:#fff;color:#142b37;margin:9px 0;border-radius:4px;font:16px system-ui}
+.messages3{overflow:auto;max-height:35dvh;min-height:12vh;background:#f4fbff;color:#102c42;border-radius:5px;padding:5px 12px;overflow-wrap:anywhere}
+@keyframes bob3{to{translate:0 -6px;rotate:4deg}}
+@keyframes rain3{to{transform:translateY(60px)}}
+@media(prefers-reduced-motion:no-preference){
+ #opening[open] .couple3:is(.dance3,[data-pose=dance]):not([data-pose=sit],[data-pose=hug]) canvas{animation:bob3 .46s ease-in-out infinite alternate}
+ #opening[open] .couple3 canvas+canvas{animation-delay:-.26s!important}
+ #opening[open] [data-sky=rain] .rain3:after{animation:rain3 .55s linear infinite}
+ #opening[open] .pet28:not(:empty){animation:bob3 2s ease-in-out infinite alternate}
+}
+@media(max-width:520px){
+ #opening .bar28{left:2%;right:2%;gap:3px}
+ #opening .brand28 strong{font-size:17px}
+ #opening .nav28 button{padding:5px 7px}
+ #opening .bar28>span{font-size:11px}
+ #fm28 .dial28 small{font-size:10px}
+ .float3{bottom:max(12px,env(safe-area-inset-bottom));max-width:26vw}
+}

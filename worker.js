@@ -1,4 +1,4 @@
-const version='dia28-remake-28fm', root=self.registration.scope;
+const version='dia28-remake3-fm1', root=self.registration.scope;
 const files=['./','index.html','unlock.js','shell.js','hogar.js','hogar.css','casa.webp','remake.css','sur.webp','iso.js','town.css','town.js','world.js','live.js','games.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version);

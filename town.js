@@ -343,9 +343,13 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const y=calendar().stamp.slice(0,4);s.years??={}
  return s.years[y]??={seconds:0,duo:0,places:[],games:0,flowers:0}
  }
+ window.roomStyle3=()=>s.looks.map((look,i)=>i!==side&&other()?.look||look)
+ window.drawRoom3=(c,look)=>{const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);person(ctx,16,43,look)}
+ window.roomPhoto3=i=>entries[i%entries.length]?.src
+ window.refresh3?.()
  window.fmLink28={send:fm=>send({fm}),status:()=>({who,online,near:online&&Date.now()-partnerAt<14000,invite:invite&&Date.now()<invite.exp}),stop:end}
  window.town28=name=>{
- const run={dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
+ const run={closet,market,dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
  dlg.showModal();world.start(calendar().night);resetGoals();rank();run()
  }
  resetGoals();rank();if(pair.role())window.link12()

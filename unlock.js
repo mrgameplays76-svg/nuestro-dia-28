@@ -193,15 +193,15 @@ function radio28(){
  sound.select(pending);if(old)setTimeout(()=>URL.revokeObjectURL(old),1500);
  };
  for(const id of ['#listen','#filmMute'])$(id).addEventListener('click',e=>{
- const s=sound.snapshot();if((!tracks[s.key]&&!s.extraId)||s.failed){e.stopImmediatePropagation();pick(s.i)}
+ const s=sound.snapshot();if((!tracks[s.key]&&!s.extraId)||s.failed){e.stopImmediatePropagation();if(window.power3)window.power3();else pick(s.i)}
  },true);
  sound.subscribe(s=>{
  const missing=!tracks[s.key]&&!s.extraId,label=s.failed?'Cambiar audio':missing?'Agregar audio':'Cambiar audio';
  change.textContent=label+' · '+s.mood;
  if(missing||s.failed){
- $('#listen').textContent='＋';$('#listen').setAttribute('aria-label',label);
+ $('#listen').textContent='▶';$('#listen').setAttribute('aria-label','Reproducir radio');
  $('#mood').textContent=s.failed?'Audio no compatible':s.mood;
- $('#filmMuteText').textContent=label;$('#filmMute').setAttribute('aria-label',label);
+ $('#filmMuteText').textContent='Radio 28 FM';$('#filmMute').setAttribute('aria-label','Reproducir radio');
  $('#filmAudioStatus').textContent=s.mood;
  }
  });
