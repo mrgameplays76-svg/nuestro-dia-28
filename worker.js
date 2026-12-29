@@ -1,4 +1,4 @@
-const version='dia28-8-1', root=self.registration.scope;
+const version='dia28-9-0', root=self.registration.scope;
 const files=['./','index.html','unlock.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version);
@@ -6,7 +6,12 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  await self.skipWaiting()
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const key of await caches.keys())if(key.startsWith('dia28-')&&key!==version)await caches.delete(key);
+ const current=await caches.open(version);
+ for(const key of await caches.keys())if(key.startsWith('dia28-')&&key!==version){
+ const old=await caches.open(key),url=new URL('recuerdos.bin',root).href;
+ const file=await old.match(url);if(file&&!await current.match(url))await current.put(url,file);
+ await caches.delete(key)
+ }
  await self.clients.claim()
 })()));
 self.addEventListener('fetch',e=>{
