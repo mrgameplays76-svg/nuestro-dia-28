@@ -1,0 +1,83 @@
+#opening.remake.atHome28[open]{position:fixed;inset:0;display:block;margin:0;padding:0;border:0;width:100%;max-width:none;height:100dvh;max-height:none;overflow:hidden;background:#132d30}
+#opening.atHome28>:not(.cabin28),#opening:not(.atHome28) .cabin28,#fm28 [hidden],#opening .cabin28 [hidden]{display:none!important}
+#opening .cabin28{position:absolute;inset:0;overflow:hidden;color:#fff6db;background:linear-gradient(#112926,#2a3830,#0c201e)}
+#opening .port28{position:absolute;inset:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;container-type:size}
+#opening .stage28{height:100%;position:relative;width:max(100%,177.68dvh);width:max(100%,177.68cqh);user-select:none}
+#opening .stage28>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;transition:filter .65s}
+.stage28[data-light=dusk]>img{filter:sepia(.24) saturate(1.28) brightness(.91)}
+.stage28[data-light=night]>img{filter:brightness(.75) saturate(.94)}
+.stage28:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#102421aa,transparent 21%,transparent 76%,#071b18d9)}
+.stage28[data-light=night]:after{background:radial-gradient(ellipse at center,#ffc35a13,#0317388c)}
+#opening .cabin28 button,#opening .toCabin28,#fm28 button{cursor:pointer;color:inherit;font:600 14px/1.2 system-ui;padding:10px 14px;background:#fcf3ca15;border:1px solid #ffeec52b;border-radius:14px;min-height:42px;touch-action:manipulation;transition:background .15s,color .15s}
+#opening .cabin28 button:focus-visible,#fm28 button:focus-visible{outline:3px solid #ffda89;outline-offset:2px}
+#opening .cabin28 button:not(.spot28):hover,#fm28 button:hover{background:#ffedc52b}
+#opening .spot28{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);background:none!important;border:none;padding:0;min-width:44px;min-height:44px;z-index:1}
+#opening .spot28:before{content:'';width:12px;height:12px;background:#fff5c5;border:3px solid #c68b40;border-radius:50%;box-shadow:0 0 0 5px #fff1b54f,0 2px 8px #0009}
+#opening .spot28 span{position:absolute;top:calc(50% + 18px);padding:6px 11px;border-radius:20px;background:#0b2825ec;color:#fff5cd;box-shadow:0 4px 12px #13140f44;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none}
+#opening .spot28:is(:hover,:focus-visible,:nth-of-type(1),:nth-of-type(2)) span{opacity:1}
+#opening .spot28:hover:before,#opening .spot28:focus-visible:before{background:#cbff96;border-color:#50875a}
+#opening .special28 .spot28:nth-of-type(9):before,#opening .special28 .spot28:nth-of-type(10):before{box-shadow:0 0 0 7px #ffd36599,0 0 25px #ffc854}
+.pet28{position:absolute;left:9%;top:65%;font-size:clamp(27px,6vh,65px);pointer-events:none}
+.bar28,.foot28,.title28,.fmTop,.vol28{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar28,.foot28{position:absolute;left:3%;right:3%;pointer-events:none;text-shadow:0 1px 6px #09150c;z-index:3}
+.bar28{top:max(18px,env(safe-area-inset-top))}
+.foot28{bottom:max(16px,env(safe-area-inset-bottom))}
+.brand28 strong,.title28 strong,.fmTop strong{font:600 clamp(23px,2.5vw,38px)/1 Georgia,serif}
+.brand28 small{display:block;letter-spacing:.22em;color:#ffdf92;font-weight:800}
+.bar28>span,.foot28>span{font-weight:600;font-size:14px}
+.nav28,.deck28{pointer-events:auto;display:flex;align-items:center;background:#092421ed;padding:4px;border-radius:24px;border:1px solid #fff2bc42}
+#opening :is(.nav28,.deck28) button{border:none;border-radius:22px;background:none}
+#opening .deck28 button:first-child,#opening .nav28 button:last-child{background:#d4efac;color:#132c25}
+#opening .deck28 button:nth-child(2){max-width:37vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#opening .links28,#fm28{background:#102d29;color:#fff7df;border:1px solid #f9d49263;border-radius:24px;box-shadow:0 20px 75px #0009;padding:22px;overflow:auto;overscroll-behavior:contain}
+#opening .links28{position:absolute;z-index:5;right:3%;top:12%;max-height:80%;width:min(94%,465px)}
+.grid28{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+#opening .grid28 button{text-align:left}
+#opening .toCabin28{position:fixed;right:5%;bottom:6%;background:#143d34;z-index:10}
+#fm28[open]{box-sizing:border-box;display:block;position:fixed;inset:0;margin:auto;width:min(94vw,610px);height:fit-content;max-height:93dvh;min-height:0;text-align:left;font:14px/1.4 system-ui;scrollbar-width:thin}
+#fm28::backdrop{background:#041311a8}
+.fmTop i{color:#f6c17a}
+#fm28 .receiver{background:repeating-linear-gradient(4deg,#40211422 0 1px,transparent 2px 6px),linear-gradient(#b97842,#834b2b);display:grid;grid-template-columns:1fr 5fr 1fr;gap:12px;padding:16px;margin:15px 0 10px;box-shadow:inset 0 2px #ffd79287,inset 0 -4px #462213;border-radius:18px}
+.grille{background:radial-gradient(#261809 1.7px,transparent 2px) 0 0/6px 6px}
+.lcd{font:13px/1.5 monospace;background:#091e18;box-shadow:inset 0 0 12px #020804;border-radius:9px;min-width:0;color:#bbefae;padding:12px}
+.lcd b,.lcd small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcd b{font:700 18px/1.5 system-ui;color:#ffedbd}
+.signal{letter-spacing:.08em;font-size:11px;color:#ffbf78}
+.eq{display:flex;gap:4px;height:18px;margin-top:6px}
+.eq i{flex:1;transform-origin:bottom;transform:scaleY(.08);background:#b0ec9a}
+#fm28:not(.onAir) .eq i{transform:scaleY(.08)!important}
+.dial28,.keys28,.fmTabs,.imports28{display:flex;gap:5px}
+#fm28 :is(.dial28,.keys28,.fmTabs,.imports28) button{flex:auto;padding:6px;font-size:13px}
+#fm28 .dial28 button{font-family:monospace}
+#fm28 button[aria-pressed=true],#fm28 .power28{color:#172e22;background:#d0efa5}
+#fm28 .dial28 button[aria-pressed=true]{background:#ffce89}
+#fm28 .keys28{margin:9px 0}
+#fm28 .keys28 button:last-child{font-size:20px;color:#ffac98}
+.vol28 label{display:flex;align-items:center;gap:10px;flex:1}
+#fm28 .vol28 input{width:100%;margin:0;padding:0;accent-color:#cbeea3;min-height:30px}
+.info28{color:#ffdfad;font-size:13px;min-height:2.85em;padding:5px 0}
+.library28{margin:9px 0;max-height:22dvh;overflow:auto;scrollbar-width:thin}
+.song28{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}
+#fm28 .song28 button:first-child{background:none;border:0;text-align:left;overflow-wrap:anywhere;flex:1}
+.song28 small{display:block;color:#b4ccc1;font-weight:400;margin-top:4px}
+#fm28 .selected28{color:#d0efa5}
+.library28>button{margin:3px}
+@media(max-aspect-ratio:1/1){
+ #opening .port28{top:14%;bottom:18%}
+ #opening .stage28{width:120.83dvh;width:177.68cqh}
+ .brand28 strong{font-size:21px}.bar28>span{position:absolute;top:105%;font-size:12px}
+ .foot28{flex-direction:column;bottom:max(14px,env(safe-area-inset-bottom))}
+ .foot28>span{font-size:12px}.foot28>span:after{content:'  ·  Desliza ↔'}
+ #opening .nav28 button{font-size:12px;padding:7px 9px}
+ #opening .spot28 span{opacity:1;font-size:11px;padding:4px 6px}
+}
+@media(max-width:520px){
+ #fm28[open],#opening .links28{padding:12px;border-radius:16px}
+ #fm28 .receiver{padding:10px;gap:5px;grid-template-columns:1fr 10fr 1fr}
+ #fm28 :is(.dial28,.fmTabs,.imports28) button{font-size:11px;padding:4px 2px}
+ #fm28 .fmTabs{overflow-x:auto}
+ #fm28 .fmTabs button{flex-shrink:0}
+ #opening .grid28 button{font-size:13px;padding:8px}
+}
+@media(max-height:570px){.bar28{top:4px}.foot28{bottom:4px}.brand28 small,.foot28>span{display:none}#opening .spot28 span{top:auto;bottom:60%}}
+@media(prefers-reduced-motion:reduce){#opening .stage28>img,#opening .spot28 span,#fm28 button{transition:none}}

@@ -32,6 +32,7 @@ function remake({open,read,write,scene,sound,reduced,map,calendar}){
  op.addEventListener('close',()=>{musicMode(false);if($('#filmPlayer').open)document.body.style.overflow='hidden'})
  $('#silent').addEventListener('click',()=>write('paused28',true))
  let playing=false;sound.subscribe(a=>{if(a.enabled){write('paused28',false);write('song28',a.i)}else if(playing)write('paused28',true);playing=a.enabled})
+ window.cabinActions={open,read,write,scene,sound,reduced,map,calendar,actions,main,op,radio,musicMode,home};
  const veil=document.createElement('div');veil.className='veil28';$('#screen').append(veil)
  const palette=['#408458','#ba3c49','#ee9949','#586fff','#778ea4','#ff8fa8','#ce468c','#c85b38','#b69c4f','#95ae64','#f49550','#5bafa5','#fdb36b','#95bede','#75ad80']
  const line=$('#line'),last=window.routeShots.length-1

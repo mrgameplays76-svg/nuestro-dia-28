@@ -169,19 +169,20 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  let synced='',host=false
  function cinema(){panel('Cine para dos');list([['Ver película',film],['Invitar al cine',()=>ask('cine')],['Película de fotos',()=>slides(entries.map((_,i)=>i))],['Música',music]])}
  function music(){
+ if(window.openFM28)return window.openFM28()
  const state=sound.snapshot();panel('Nuestra radio','Una pista a la vez')
  list(sound.tracks.map((t,i)=>[t.title+(window.localTracks[t.key]?'':' · Falta importar'),async()=>{
  if(!window.localTracks[t.key])return say('Usa el reproductor de la historia para importar la canción.')
  if(i===state.i&&state.enabled)await sound.toggle();else await sound.select(i)
  if(active==='Nuestra radio')music()},state.i===i&&state.enabled]))
- list([['Escuchar juntos',()=>ask('radio')],['Reproductor',()=>exit(()=>$('#songs').click())]])
+ list([['Escuchar juntos',()=>window.openFM28?window.openFM28(true):ask('radio')],['Reproductor',()=>exit(()=>$('#songs').click())]])
  if(synced)btn('Dejar de sincronizar',()=>{end();music()})
  }
  function end(){if(synced)send({end:synced});synced='';host=false}
  function sync(){
  if(!synced||!host)return
  const a=sound.snapshot()
- send({sync:synced,video:player.open?+range.value:null,paused:player.classList.contains('film-paused'),song:a.i,enabled:a.enabled,time:audio.currentTime})
+ send({sync:synced,video:player.open?+range.value:null,paused:player.classList.contains('film-paused'),song:a.i,enabled:a.enabled&&!a.extraId,time:audio.currentTime})
  }
  player.addEventListener('close',()=>{if(synced==='cine')end()})
  for(const selector of ['#filmPlayPause','#filmNext','#filmPrev','#filmSeek'])$(selector).addEventListener(selector==='#filmSeek'?'change':'click',()=>setTimeout(sync,90))
@@ -204,7 +205,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const v=invite;p('Invitación · '+v.type)
  list([['Aceptar',()=>{invite=null;send({yes:v.id});join(v,false)},true],['Ahora no',()=>{invite=null;send({no:v.id});social()}]])
  }
- list([['Ir a su lado',()=>{if(!other())return say('Tu pareja aún no está en el mapa');world.pos.x=remote.x;world.pos.y=remote.y;dismiss()}],['Invitar al cine',()=>ask('cine')],['Escuchar juntos',()=>ask('radio')],['Gato en línea',()=>ask('gato')],['Puzzle en pareja',()=>ask('puzzle')],['Cocinar juntos',()=>ask('cocina')],['Perfil y fotos',()=>old(7)]])
+ list([['Ir a su lado',()=>{if(!other())return say('Tu pareja aún no está en el mapa');world.pos.x=remote.x;world.pos.y=remote.y;dismiss()}],['Invitar al cine',()=>ask('cine')],['Escuchar juntos',()=>window.openFM28?window.openFM28(true):ask('radio')],['Gato en línea',()=>ask('gato')],['Puzzle en pareja',()=>ask('puzzle')],['Cocinar juntos',()=>ask('cocina')],['Perfil y fotos',()=>old(7)]])
  if(synced)btn('Desconectar reproducción',()=>{end();social()})
  if(who==='j')btn('Crear misión',()=>{panel('Misión de hoy');const b=node('select');for(const t of [28,60,100])node('option',t+' XP',b).value=t
  list(['Gana una partida','Regala una flor'].map((title,kind)=>[title,()=>{s.mission={id:Date.now(),kind,title,xp:+b.value,date:calendar().stamp};save();say('Lista para sincronizar')}]))})
@@ -225,7 +226,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  for(const k of ['home','farm'])if(a?.[k]?.at>s[k].at){s[k]=a[k];if(active==='Nuestra casita'&&k==='home')house();if(active==='El huerto'&&k==='farm')farm();save()}
  }
  function receive(v){
- partnerAt=Date.now()
+ partnerAt=Date.now();if(v.fm){window.receiveFM28?.(v.fm);return}
  if(v.away)remote=null
  if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look)){remote={...v,time:Date.now()};if(veil.hidden)world.wake()}
  if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)
@@ -342,8 +343,9 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const y=calendar().stamp.slice(0,4);s.years??={}
  return s.years[y]??={seconds:0,duo:0,places:[],games:0,flowers:0}
  }
+ window.fmLink28={send:fm=>send({fm}),status:()=>({who,online,near:online&&Date.now()-partnerAt<14000,invite:invite&&Date.now()<invite.exp}),stop:end}
  window.town28=name=>{
- const run={dates,gallery,games,stats:wrap}[name];if(!run)return
+ const run={dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
  dlg.showModal();world.start(calendar().night);resetGoals();rank();run()
  }
  resetGoals();rank();if(pair.role())window.link12()

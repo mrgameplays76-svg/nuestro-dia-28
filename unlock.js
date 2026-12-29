@@ -24,12 +24,13 @@ async function unlock(value){
  window.assetUrl=s=>urls[s]||s;window.localTracks={};
  history.replaceState(null,'',location.pathname+location.search);
  const d=new DOMParser().parseFromString(p.html,'text/html');
- d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="stylesheet" href="remake.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
+ d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="stylesheet" href="remake.css"><link rel="stylesheet" href="hogar.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
  for(const t of d.querySelectorAll('style[data-file]')){t.textContent=p.css[t.dataset.file].replace(/assets\/[a-zA-Z0-9_.-]+/g,s=>urls[s]||s)}
  document.open();document.write('<!doctype html>'+d.documentElement.outerHTML);document.close();
  performance28();prepare(p);
  for(const name of p.order){const s=document.createElement('script');s.textContent=p.scripts[name];document.body.append(s)}
- album();radio28();journey8(key);music10(key);
+ album();radio28();journey8(key);const ready=music10(key);
+ if(typeof instalarHogar==='function'&&window.cabinActions)try{instalarHogar({...window.cabinActions,ready,key})}catch(err){console.error(err)}
  }catch(e){status.textContent='No se pudo abrir. Revisa la clave y la conexión.';btn.disabled=false;form.removeAttribute('aria-busy')}
 }
 form.onsubmit=e=>{e.preventDefault();unlock(document.querySelector('#key').value)};
@@ -90,6 +91,18 @@ function prepare(p){
  .replace("if(loaded!==i){","if(loaded!==i||audio.src!==window.localTracks[tracks[i].key]){")
  .replace("enabled=false;failed=true;emit();return","audio.pause();enabled=false;failed=false;emit();return")
  .replace("touched=true;setup();", "touched=true;if(window.localTracks[tracks[next].key])setup();")
+ // Additional tracks share the original three visual moods and the same audio element.
+ const music=code['story-sound.js']
+ const begin=music.indexOf('async function select(next)'),end=music.indexOf('async function toggle()')
+ if(begin>=0&&end>begin){
+ const selection=music.slice(begin,end).replaceAll('window.localTracks','sources')
+ .replace('select(next){','select(next,extra=null){const sources=extra?{[tracks[next].key]:extra.url}:window.localTracks;')
+ .replace('i=next;enabled=', 'external=extra;i=next;enabled=')
+ code['story-sound.js']=(music.slice(0,begin)+'let external=null;'+selection+music.slice(end))
+ .replace('...tracks[i],i,','...tracks[i],...(external?{title:external.title,artist:"Mi biblioteca",extraId:external.id}:{}),i,')
+ .replace('if(!enabled)return select(i);','if(!enabled)return select(i,external);')
+ }
+ 
 }
 function album(){
  const $=s=>document.querySelector(s),menu=$('#timeline'),rows=[...menu.querySelectorAll('button[data-n]')];
@@ -180,10 +193,10 @@ function radio28(){
  sound.select(pending);if(old)setTimeout(()=>URL.revokeObjectURL(old),1500);
  };
  for(const id of ['#listen','#filmMute'])$(id).addEventListener('click',e=>{
- const s=sound.snapshot();if(!tracks[s.key]||s.failed){e.stopImmediatePropagation();pick(s.i)}
+ const s=sound.snapshot();if((!tracks[s.key]&&!s.extraId)||s.failed){e.stopImmediatePropagation();pick(s.i)}
  },true);
  sound.subscribe(s=>{
- const missing=!tracks[s.key],label=s.failed?'Cambiar audio':missing?'Agregar audio':'Cambiar audio';
+ const missing=!tracks[s.key]&&!s.extraId,label=s.failed?'Cambiar audio':missing?'Agregar audio':'Cambiar audio';
  change.textContent=label+' · '+s.mood;
  if(missing||s.failed){
  $('#listen').textContent='＋';$('#listen').setAttribute('aria-label',label);
@@ -702,8 +715,9 @@ async function music10(key){
  }
  const main=document.createElement('button'),report=document.createElement('small');main.className='addFile';main.textContent='Importar las tres canciones';report.role='status';report.style.display='block';
  $('#choose').after(main);const other=main.cloneNode(true);$('.radioTop').append(other,report);
- const say=s=>{hint.textContent=s;report.textContent=s};
+ const say=s=>{hint.textContent=s;report.textContent=s;window.onPack28?.(s)};
  main.onclick=other.onclick=()=>{pack.value='';pack.click()};
+ window.import28=()=>main.click();window.report28=()=>report.textContent;
  const lock=v=>{for(const b of [...buttons,main,other])b.disabled=v};
  async function save(rows,play){
  const list=await restore10(key,rows);
@@ -713,7 +727,7 @@ async function music10(key){
  say(saved?'♫ Música guardada en este navegador. Elige un ambiente.':'Solo para esta sesión. Revisa el espacio y los permisos del navegador.');
  if(saved&&Object.keys(tracks).length===3)main.textContent='Reemplazar las tres canciones';
  if(play!==undefined){if(op.open)op.close();sound.select(play)}
- else if(!op.open){const state=sound.snapshot();if(state.enabled)sound.select(state.i);else{$('#listen').textContent='▶';$('#listen').setAttribute('aria-label','Reproducir música')}}
+ else if(!op.open){const state=sound.snapshot();if(state.enabled&&!state.extraId)sound.select(state.i);else{$('#listen').textContent='▶';$('#listen').setAttribute('aria-label','Reproducir música')}}
  }
  pack.onchange=async()=>{if(!pack.files.length)return;lock(true);try{await save(await audio10(key,await pack.files[0].arrayBuffer()))}catch{say('Elige el archivo Musica-28.dia28 de esta historia.')}finally{lock(false)}};
  window.keepTrack10=async(file,i)=>{try{const rows=await audio10(key,await file.arrayBuffer(),sound.tracks[i].key);await save(rows,i)}catch{say('No se pudo guardar esa canción.')}};
