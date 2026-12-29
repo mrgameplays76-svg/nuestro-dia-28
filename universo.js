@@ -5,10 +5,10 @@ export function mount(h){
  const d=document,W=window,I=()=>W.isla4,me=()=>I()?.state(),friend=()=>I()?.peer(),names=W.names9,day=()=>calendar().stamp
  const send=v=>I()?.send({u4:v}),now=()=>fmt.format(new Date()),duo=sessions.get('duo')
  const shell=el('dialog',d.body,'','phone4');shell.setAttribute('aria-label','Celular')
- const top=el('div',shell,'','top4'),home=btn(top,'⌂',()=>show()),time=el('b',top),close=btn(top,'✕',()=>shell.close())
- close.setAttribute('aria-label','Cerrar celular');home.setAttribute('aria-label','Escritorio')
+ const top=el('div',shell,'','top4'),home=btn(top,'‹ Volver',()=>show()),time=el('b',top),close=btn(top,'✕',()=>shell.close())
+ close.setAttribute('aria-label','Cerrar celular');home.setAttribute('aria-label','Volver al escritorio')
  const body=el('div',shell,'','body4'),tip=el('div',shell,'','tip4');tip.setAttribute('role','status')
- const launcher=btn(room,'▣  Celular',()=>{links.hidden=true;show()},'launch4')
+ const launcher=btn(foot||room,'Celular',()=>{links.hidden=true;show()},'launch4')
  const setTip=t=>{tip.textContent=t}
  let active='',clean=()=>{},theme=read('theme4',0),drawing
  const go=fn=>()=>{fn();setTip(hint.textContent||'Listo')}
@@ -28,7 +28,7 @@ export function mount(h){
  }
  function show(page=''){
  if(!I()){hint.textContent='Abriendo la isla…';return}
- clean();clean=()=>{};active=page;body.replaceChildren();setTip('')
+ clean();clean=()=>{};active=page;home.style.visibility=page?'visible':'hidden';body.replaceChildren();setTip('')
  shell.style.setProperty('--bg4',themes[theme]);if(!shell.open)shell.showModal()
  refresh();body.scrollTop=0
  if(page)title(page)
@@ -44,14 +44,14 @@ export function mount(h){
  function desktop(){
  const cal=calendar()
  const hero=el('div',body,'','hero4')
- el('small',hero,'J + C    /    '+cal.stamp)
+ el('small',hero,'J + C    /    '+cal.stamp.split('-').reverse().join(' · '))
  el('h2',hero,cal.special||'Nuestro universo')
  const counter=el('div',hero)
  const tick=()=>{if(!shell.open||d.hidden)return;refresh();const delta=Math.max(0,Math.floor((Date.now()-Date.parse('2026-07-28T00:00:00-04:00'))/1000))
  counter.textContent=Math.floor(delta/86400)+' días · '+[Math.floor(delta/3600)%24,Math.floor(delta/60)%60,delta%60].map(v=>String(v).padStart(2,'0')).join(':')+' juntos'}
  tick();const timer=setInterval(tick,1000);clean=()=>clearInterval(timer)
  const g=grid()
- for(const [icon,t,f] of apps){const b=button('',f||(()=>show(t)),g);el('span',b,icon);el('small',b,t)}
+ for(const [icon,t,f] of apps){const b=button('',f||(()=>show(t)),g);el('span',b,icon+'︎').setAttribute('aria-hidden','true');el('small',b,t)}
  button('♥ '+me().coins+'   ·   Banco de corazones',()=>show('Tienda'))
  button('La guantera y el mapa',visit('atlas'))
  button('Cambiar fondo',()=>{write('theme4',theme=(theme+1)%themes.length);show()})
@@ -209,7 +209,7 @@ export function mount(h){
  }
  function refreshRoom(){
  if(d.hidden||!op.open||room.hidden)return
- decorate();const date=day(),md=date.slice(5),txt=md==='10-31'?'🎃  🦇  🎃':date.endsWith('-28')?'♥  28  ♥':md.startsWith('12-')?'🎄  ✦  🎁':calendar().special?'🎈  ✨  🎈':''
+ decorate();const date=day(),md=date.slice(5),txt=md==='10-31'?'🎃  🦇  🎃':date.endsWith('-28')?'♥  28  ♥':md.startsWith('12-')?'✧　✦　✧':calendar().special?'🎈  ✨  🎈':''
  if(decor.textContent!==txt)decor.textContent=txt
  const a=read('pet10',null);if(a&&!a.stay&&!a.sleep){pet.style.left=Math.max(4,(parseFloat(duo.style.left)||35)-7)+'%';pet.style.top=((parseFloat(duo.style.top)||68)-7)+'%'}else{pet.style.left='';pet.style.top=''}
  if(link().near&&now()==='00:00'&&read('midnight4','')!==date){write('midnight4',date);hint.textContent='Un día más juntos ♥';shoot()}

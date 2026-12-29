@@ -95,9 +95,17 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  list([['Empezar el paseo',dismiss,true],['Ver el mapa',atlas],['Álbum',gallery],['Los dos',social]]);write('welcome12',true)
  }else if(calendar().special)say(calendar().special)
  }
- function menu(){panel('Todo a mano');list([['Celular',()=>window.phone4?.()],['Álbum',gallery],['Juegos',games],['Radio 28 FM',music],['Mi personaje',closet],['De paseo',transport],['Modo foto',camera],['Más opciones',more]])}
- function more(){panel('Más opciones');list([['Restaurante',restaurant],['Almacén',market],['Cápsulas',capsules],['Nuestro año',wrap],['Casita',house],['Misiones',quests],['Resumen',stats],['Ajustes',()=>old(5)],['Agregar foto',()=>old(4)],['Cielo',()=>old(2)],['Jardín',()=>old(0)],['Editar y compartir',()=>old(7)],['Logros',()=>hub(2)],['Calendario',dates]])}
- function atlas(){panel('¿Dónde vamos?',s.visits.length+' / 12 lugares');if(direct)btn('Caminar por el mundo',walkOut);list([['La guantera',glove],['Salón de juegos',()=>window.isla4.play()],['Cabina de fotos',()=>window.phone4?.('Cámara')]]);list(places.map(o=>[(s.visits.includes(o.i)?'✓ ':'')+o.name,()=>travel(o.i)]));list([['Menú',menu],['Misiones',quests],['Mi personaje',closet]])}
+ function menu(){panel('Todo a mano','Mundo');list([['Celular',()=>window.phone4?.()],['Álbum',gallery],['Juegos',games],['Radio 28 FM',music],['Mi personaje',closet],['De paseo',transport],['Modo foto',camera],['Más opciones',more]],'menu52')}
+ function more(){
+ panel('Más opciones','Mundo')
+ for(const [group,items] of [
+ ['Lugares',[['Casita',house],['Jardín',()=>old(0)],['Restaurante',restaurant],['Almacén',market],['Cielo',()=>old(2)]]],
+ ['Recuerdos',[['Calendario',dates],['Cápsulas',capsules],['Nuestro año',wrap],['Agregar foto',()=>old(4)]]],
+ ['Actividad',[['Misiones',quests],['Logros',()=>hub(2)],['Resumen',stats]]],
+ ['Preferencias',[['Ajustes',()=>old(5)],['Editar y compartir',()=>old(7)]]]
+ ]){node('small',group);list(items,'group52')}
+ }
+ function atlas(){panel('¿Dónde vamos?',s.visits.length+' / 12 lugares');if(direct)btn('Caminar por el mundo',walkOut);list(places.map(o=>[(s.visits.includes(o.i)?'✓ ':'')+o.name,()=>travel(o.i)]),'map52');node('small','Actividades');list([['La guantera',glove],['Salón de juegos',()=>window.isla4.play()],['Cabina de fotos',()=>window.phone4?.('Cámara')],['Misiones',quests],['Mi personaje',closet],['Menú',menu]])}
  function travel(i,revisit=false){
  const o=places[i];if(!revisit){const yr=annual();if(!yr.places.includes(i))yr.places.push(i);world.pos.x=o.x;world.pos.y=o.y+25
  world.refresh();if(!s.visits.includes(i)){s.visits.push(i);award(o.name,35,6)}}

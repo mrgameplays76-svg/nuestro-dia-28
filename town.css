@@ -53,3 +53,27 @@
 #town12[data-direct]:has(.veil:not([hidden])){background:transparent}
 #town12[data-direct]:has(.veil:not([hidden])) :is(.rail,.terrain,.stick){visibility:hidden}
 #town12[data-direct]::backdrop{background:#05191366}
+#town12:has(.veil:not([hidden])) :is(.rail,.stick){visibility:hidden}
+#town12 .veil{background:#041713ab}
+#town12 .sheet51{background:#112c26;border:1px solid #e4edcf26;box-shadow:0 18px 60px #00160d66}
+#town12 .sheet51 .paper{background:none;padding:18px 20px 22px;scrollbar-width:thin}
+#town12 .tools51{padding:5px 10px}
+#town12 .tools51 button{font-size:14px;font-weight:500}
+#town12 .sheet51 h2{font:normal clamp(26px,5vw,34px)/1.16 Georgia,serif;margin-bottom:20px}
+#town12 .sheet51 small{color:#b4cdbc;font-size:10px}
+#town12 .sheet51 :is(.menu52,.group52,.map52){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 18px}
+#town12 .sheet51 :is(.menu52,.group52,.map52) button{border-radius:12px;background:#ffffff0b;border:1px solid #eff9e31f;color:#f5f1de;font:500 14px system-ui;text-align:left;padding:12px}
+#town12 .sheet51 .menu52{margin-bottom:0}
+#town12 .sheet51 .menu52 button{min-height:56px}
+#town12 .sheet51 :is(.menu52,.group52,.map52) button:is(:focus-visible,:hover){background:#34564a}
+#town12 .rail button{border-radius:14px;border-color:#f5f6e52b;box-shadow:0 2px 10px #122a2230;font-weight:550}
+#town12 .rail .near,#town12 .rail .leave{color:#112e25;background:#e3f0c9}
+#town12 .rail .pose{min-width:42px;font-size:19px}
+@media(max-width:480px){
+ #town12 .sheet51 .paper{padding:15px}
+ #town12 .rail{gap:5px;padding-inline:9px}
+ #town12 .bottom12 .near{flex:1;min-width:0}
+ #town12 .rail button{padding-inline:9px;font-size:13px}
+ #town12 .sheet51 :is(.menu52,.group52,.map52) button{font-size:13px;padding:11px 9px}
+}
+@media(min-width:560px){#town12 .sheet51 .map52{grid-template-columns:repeat(3,minmax(0,1fr))}}

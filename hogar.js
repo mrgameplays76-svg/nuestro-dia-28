@@ -23,7 +23,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  let lastPort=null
  function showRoom(){
  musicMode(false);op.classList.add('atHome28');room.hidden=false;main.hidden=true;links.hidden=true;op.scrollTop=0
- if(!op.open)op.showModal();requestAnimationFrame(()=>{if(lastPort==null)center();else port.scrollLeft=lastPort});window.refresh3?.()
+ if(!op.open)op.showModal();requestAnimationFrame(()=>{if(lastPort==null)center();else {port.scrollLeft=lastPort;measure()}});window.refresh3?.()
  d.body.style.overflow='hidden';updateRoom()
  }
  function leave(fn,back=true){
@@ -42,19 +42,25 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(op.open){lastPort=port.scrollLeft;links.hidden=true}
  showRoom()
  }
- function light(){lighting=({auto:'dusk',dusk:'night',night:'day',day:'auto'})[lighting];write('cabinLight',lighting);updateRoom();hint.textContent='Ambiente · '+({auto:'Hora de Chile',night:'Noche',day:'Día',dusk:'Atardecer'})[lighting]}
+ function light(){
+ const next={day:'dusk',dusk:'night',night:'day'}[stage.dataset.light]||'day'
+ if(stage.dataset.sky==='stars'){stage.dataset.sky='clear';write('weather3','clear')}
+ lighting=next===stage.dataset.localLight?'auto':next
+ write('cabinLight',lighting);updateRoom()
+ hint.textContent='Ambiente · '+({auto:'Hora de Chile',night:'Noche',day:'Día',dusk:'Atardecer'})[lighting]
+ }
  const spots=[
- ['Nuestra historia',50,80,26,17,()=>action(0)],
- ['Radio 28 FM',52,49,13,12,()=>openRadio()],
- ['Cine para dos',88,37,16,18,()=>action(3)],
- ['Nuestro mundo',7,38,12,38,()=>action(1)],
- ['Álbum',21,28,12,14,()=>action(2)],
- ['Calendario',31,33,5,10,()=>action(7)],
- ['Computador',25,45,12,10,()=>computer()],
- ['Juegos',89,54,14,9,()=>action(5)],
- ['Mascota',12,72,13,19,()=>town('pet',6)],
- ['Sorpresas',86,88,12,11,()=>town('quests')],
- ['Ambiente',58,25,25,20,light]]
+ ['Nuestra historia',51,79,26,14,()=>action(0)],
+ ['Radio 28 FM',52.4,48.5,11,10,()=>openRadio()],
+ ['Cine para dos',88.4,37,16.8,21,()=>action(3)],
+ ['Nuestro mundo',6.3,37,11.8,36,()=>action(1)],
+ ['Álbum',21.7,29.5,13,17,()=>action(2)],
+ ['Calendario',30.7,33.4,4,10,()=>action(7)],
+ ['Computador',25.3,45,10,11,()=>computer()],
+ ['Juegos',88.6,53.3,10,6.5,()=>action(5)],
+ ['Mascota',12.4,72,12,19,()=>town('pet',6)],
+ ['Sorpresas',86.6,87,12,10,()=>town('quests')],
+ ['Ambiente',61.6,20.5,14,14,light]]
  const pet=el('span',stage,'','pet28')
  const format=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
  function updateRoom(){
@@ -62,7 +68,8 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const stamp=calendar().stamp,now=format.format(new Date()),h=Number(now.split(':')[0])
  if(lastDay!==stamp){days=Math.max(0,Math.floor((Date.parse(stamp)-Date.UTC(2026,6,28))/86400000));lastDay=stamp}
  clock.textContent=now+'  ·  '+days+' días juntos'
- stage.dataset.light=stage.dataset.sky==='stars'?'night':lighting==='auto'?(h<7||h>=21?'night':h>=17?'dusk':'day'):lighting
+ stage.dataset.localLight=h<7||h>=21?'night':h>=17?'dusk':'day'
+ stage.dataset.light=stage.dataset.sky==='stars'?'night':lighting==='auto'?stage.dataset.localLight:lighting
  room.classList.toggle('special28',stamp.endsWith('-28'))
  const a=read('pet10',null);pet.textContent=a&&!a.sleep?a.icon:''
  const l=link();people.textContent=invite>Date.now()?'♥ Radio':l.invite?'Invitación':l.near?'● Los dos':l.who?'Mi perfil':'Conectar'
@@ -84,9 +91,10 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }
  for(const [title,x,y,w,h,fn] of spots){
  const b=btn(stage,'',fn,'spot28');b.setAttribute('aria-label',title);b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
- el('span',b,title);b.onfocus=b.onpointerenter=()=>hint.textContent=title
+ el('span',b,title)
+ b.onfocus=()=>{if(b.matches(':focus-visible'))b.scrollIntoView({block:'nearest',inline:'center'})}
  }
- const play5=btn(room,'▶ Jugar 5.0',async()=>{
+ const play5=btn(foot,'Jugar',async()=>{
  if(!window.isla4){hint.textContent='Preparando la isla…';return}
  play5.disabled=true
  try{const {enter}=await import('./loft.js');if(op.open&&room.hidden===false)enter({api:window.isla4,names:window.names9,night:calendar().night,reduced,day:()=>calendar().stamp,op})}
@@ -94,12 +102,17 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  finally{play5.disabled=false}
  },'play5')
  const people=btn(nav,'Conectar',()=>invite>Date.now()?openRadio(true):town('social',7))
- btn(nav,'Accesos ☰',()=>links.hidden?shortcuts():links.hidden=true)
+ const menu52=btn(nav,'Menú',()=>links.hidden?shortcuts():links.hidden=true)
+ if(d.defaultView){
+ links.id='menu52';menu52.setAttribute('aria-controls',links.id)
+ const syncMenu=()=>{menu52.setAttribute('aria-expanded',String(!links.hidden));if(!links.hidden)links.scrollTop=0}
+ new MutationObserver(syncMenu).observe(links,{attributes:true,attributeFilter:['hidden'],childList:true});syncMenu()
+ }
  const mini=el('div',foot,'','deck28')
  window.power3=()=>power()
- const toggle=btn(mini,'▶',()=>power());toggle.setAttribute('aria-label','Reproducir o pausar radio')
+ const toggle=btn(mini,'▶︎',()=>power());toggle.setAttribute('aria-label','Reproducir o pausar radio')
  const tune=btn(mini,'Radio 28 FM',()=>openRadio())
- const next=btn(mini,'▶▶',()=>{if(!skipCue(1))advance()});next.setAttribute('aria-label','Siguiente canción')
+ const next=btn(mini,'»',()=>{if(!skipCue(1))advance()});next.setAttribute('aria-label','Siguiente canción')
  const topBack=btn(op,'‹ Nuestro hogar',showRoom,'toCabin28')
  function classic(){links.hidden=true;room.hidden=true;op.classList.remove('atHome28');musicMode(false)}
  home.textContent='⌂ Hogar';home.setAttribute('aria-label','Volver al hogar')
@@ -110,8 +123,34 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(!returnRoom||e.target===op||e.target.id==='fm28')return
  setTimeout(()=>{if(returnRoom&&!d.querySelector('dialog[open]')){returnRoom=false;showRoom()}},40)
  },true)
- function center(){if(port.clientWidth)port.scrollLeft=Math.max(0,(stage.clientWidth-port.clientWidth)*.51)}
- addEventListener('resize',center,{passive:true})
+ const zones=el('div',room,'','zones52')
+ const zoneButtons=['Escritorio','Sala','Cine'].map((t,i)=>btn(zones,t,()=>pan(i)))
+ let zone=1,pending=false
+ function measure(){
+ pending=false
+ const range=stage.clientWidth-port.clientWidth
+ zones.hidden=!(range>30)
+ const i=range>30?Math.round(port.scrollLeft/range*2):1
+ zone=Math.max(0,Math.min(2,i))
+ zoneButtons.forEach((b,j)=>b.setAttribute('aria-pressed',zone===j))
+ }
+ function pan(i,smooth=true){
+ const x=Math.max(0,stage.clientWidth-port.clientWidth)*i/2
+ if(smooth&&!reduced&&port.scrollTo)port.scrollTo({left:x,behavior:'smooth'})
+ else port.scrollLeft=x
+ measure()
+ }
+ function center(){if(port.clientWidth)pan(1,false)}
+ port.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(measure)}},{passive:true})
+ addEventListener('resize',()=>{if(op.open&&!room.hidden)pan(zone,false)},{passive:true})
+ if(d.defaultView){
+ const observer=new ResizeObserver(()=>{if(op.open&&!room.hidden)measure()});observer.observe(port)
+ room.addEventListener('click',e=>{
+ if(!links.hidden&&!links.contains(e.target)&&!nav.contains(e.target)){
+ e.stopPropagation();e.preventDefault();links.hidden=true
+ }
+ },true)
+ }
  const freqs=[['28.0','Nuestra historia',[0,1,2]],['88.5','Vice Nights',[2,0]],['92.3','Los Santos',[]],['96.7','Pixel Love',[0,1]],['101.5','Habitación Verde',[1,2]],['104.8','Carretera al Sur',[2,1,0]],['107.1','Santiago Nights'],['108.0','Corazón 28'],['MIX','Mezcla 28']]
  const headers=['Privada','Synthpop','Hip hop','Electropop','Lo-fi','Country rock','Urbana','Romántica','Todas']
  const discs=['#c6ecac','#fc9aca','#ffb56d','#cba5ff','#a4efbd','#e1c497','#62deeb','#ff998f','#f5df8e']
@@ -151,7 +190,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const pane=q('.night28'),labelDJ=el('small',pane,'RADIO 28   /   CLUB PRIVADO'),djBtns=el('div',pane,'','buttonsDJ')
  const chooseDJ=el('input',dialog);chooseDJ.type='file';chooseDJ.accept='.zip,.dia28,application/zip,application/octet-stream';chooseDJ.hidden=true
  const askDJ=()=>{chooseDJ.value='';chooseDJ.click()}
- const djButton=btn(djBtns,'▶ Sesión DJ',()=>startDJ()),ownButton=btn(djBtns,'Mis canciones',()=>{if(!poolFor(9).length)return askDJ();selectStation(9)}),install=btn(djBtns,'Cargar ZIP',askDJ)
+ const djButton=btn(djBtns,'Sesión DJ',()=>startDJ()),ownButton=btn(djBtns,'Mis canciones',()=>{if(!poolFor(9).length)return askDJ();selectStation(9)}),install=btn(djBtns,'Cargar ZIP',askDJ)
  const seekRow=q('.seekDJ'),elapsed=el('span',seekRow,'0:00'),seek=el('input',seekRow),duration=el('span',seekRow,'0:00')
  seek.type='range';seek.step='0.1';seek.min='0';seek.value='0';seek.setAttribute('aria-label','Posición de la canción')
  const colors=['#fbd87d','#5ee8dd','#ffa76e','#cfb8ff','#fab2d8','#bad998','#ffa291','#ffbb6c','#7dd4ff']
@@ -298,15 +337,15 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  tune.textContent=title
  q('.lcd b').textContent=title;q('.lcd small').textContent=t?.artist||'Biblioteca del dispositivo'
  signal.textContent=(playing?'● EN EL AIRE':'○ EN PAUSA')+(live?'   /   2 OYENTES':'')+(live==='host'?'   /   DJ':'')
- powerButton.textContent=playing?'Pausar':chosen?'Reanudar':'▶ Play'
+ powerButton.textContent=playing?'Pausar':chosen?'Reanudar':'Reproducir'
  star.textContent=favorites.includes(t?.id)?'♥':'♡';star.setAttribute('aria-label','Marcar o quitar favorita')
- toggle.textContent=playing?'Ⅱ':'▶';tune.textContent=playing?title:'Radio 28 FM'
+ toggle.setAttribute('aria-pressed',String(playing));toggle.textContent=playing?'Ⅱ':'▶︎';tune.textContent=playing?title:'Radio 28 FM'
  q('.vol28 span').textContent=vol.value+'%'
  dials.forEach((b,i)=>b.setAttribute('aria-pressed',i===station))
  tabs.forEach(([k,b])=>b.setAttribute('aria-pressed',k===mode))
  pack.disabled=loading;install.disabled=loading||djBusy
  radioSets();labelDJ.textContent=session()?session().title.toUpperCase()+'  /  '+session().cues.length+' PISTAS  ·  '+['34:18','12:50','13:57'][session().disc-9]:'RADIO 28    /    INSTALA TU SESIÓN PRIVADA'
- djButton.textContent=playing&&current()===session()?.id?'Ⅱ Sesión DJ':'▶ Sesión DJ'
+ djButton.textContent=playing&&current()===session()?.id?'Ⅱ Sesión DJ':'Sesión DJ'
  djButton.setAttribute('aria-pressed',station===10)
  ownButton.setAttribute('aria-pressed',station===9)
  dialog.classList.toggle('privateDJ',station>=9)
@@ -489,7 +528,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(v.bye){live='';inviting=invite=0;msg('Se cerró la sesión en pareja.');render();return}
  if(!live)return
  if(v.handoff&&live==='guest'){live='host';broadcast();render()}
- if(v.love){sessions.get('mail').textContent='♥';receiveChat({chat:'Te dedico '+(find(v.love)?.title||'esta canción')});msg('♥ Te dedicaron '+(find(v.love)?.title||'una canción'))}
+ if(v.love){sessions.get('mail').dataset.unread='true';receiveChat({chat:'Te dedico '+(find(v.love)?.title||'esta canción')});msg('♥ Te dedicaron '+(find(v.love)?.title||'una canción'))}
  if(v.vote){votePeer=true;msg('Tu pareja quiere saltar la canción.');if(live==='host'&&voted){voted=votePeer=false;advance()}}
  if(live==='host'&&v.request){enqueue(v.request);msg('Pedido · '+(find(v.request)?.title||'Pista no disponible'))}
  if(live!=='guest'||!v.state||!freqs[v.station])return
@@ -526,9 +565,9 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const box=stage.getBoundingClientRect()
  const x=Math.max(7,Math.min(93,(e.clientX-box.left)/box.width*100))
  duo.style.left=x+'%';duo.dataset.pose='walk'
- const y=Math.max(61,Math.min(91,(e.clientY-box.top)/box.height*100));duo.style.top=y+'%';if(link().near)send({pose:'walk',x,y})
+ const y=Math.max(64,Math.min(x>35&&x<67?69:84,(e.clientY-box.top)/box.height*100));duo.style.top=y+'%';if(link().near)send({pose:'walk',x,y})
  })
- const mail=btn(nav,'✉',chat,'mail3');mail.setAttribute('aria-label','Messenger');sessions.set('mail',mail)
+ const mail=btn(nav,'✉︎',chat,'mail3');mail.setAttribute('aria-label','Messenger');sessions.set('mail',mail)
  sound.subscribe(a=>{duo.classList.toggle('dance3',a.enabled&&!reduced)})
  let last='',i=0
  function refresh(){
@@ -565,7 +604,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(typeof v.chat!=='string')return
  const list=sessions.get('messages');list.push(['♥',v.chat.slice(0,280)]);if(list.length>60)list.shift()
  if(sessions.get('list')?.isConnected)drawMessages()
- else{sessions.get('mail').textContent='✉ •';hint.textContent='Tienes un mensaje'}
+ else{sessions.get('mail').dataset.unread='true';hint.textContent='Tienes un mensaje'}
  }
  function drawMessages(){
  const list=sessions.get('list');list.replaceChildren()
@@ -577,7 +616,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(!parent){
 
  links.dataset.chat='';links.replaceChildren();links.hidden=false;links.dataset.chat='yes';links.classList.add('pc3')
- sessions.get('mail').textContent='✉'
+ sessions.get('mail').dataset.unread='false'
  const title=el('div',links,'','title28');el('strong',title,'Messenger');btn(title,'Cerrar',()=>links.hidden=true)
  }
  const host=parent||links

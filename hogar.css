@@ -3,9 +3,9 @@
 #opening .cabin28{position:absolute;inset:0;overflow:hidden;color:#fff6db;background:linear-gradient(#112926,#2a3830,#0c201e)}
 #opening .port28{position:absolute;inset:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;container-type:size}
 #opening .stage28{height:100%;position:relative;width:max(100%,177.68dvh);width:max(100%,177.68cqh);user-select:none}
-#opening .stage28>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;transition:filter .65s}
-.stage28[data-light=dusk]>img{filter:sepia(.24) saturate(1.28) brightness(.91)}
-.stage28[data-light=night]>img{filter:brightness(.75) saturate(.94)}
+#opening .stage28>img:first-child{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;transition:filter .65s}
+.stage28[data-light=dusk]>img:first-child{filter:sepia(.24) saturate(1.28) brightness(.91)}
+.stage28[data-light=night]>img:first-child{filter:brightness(.75) saturate(.94)}
 .stage28:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#102421aa,transparent 21%,transparent 76%,#071b18d9)}
 .stage28[data-light=night]:after{background:radial-gradient(ellipse at center,#ffc35a13,#0317388c)}
 #opening .cabin28 button,#opening .toCabin28,#fm28 button{cursor:pointer;color:inherit;font:600 14px/1.2 system-ui;padding:10px 14px;background:#fcf3ca15;border:1px solid #ffeec52b;border-radius:14px;min-height:42px;touch-action:manipulation;transition:background .15s,color .15s}
@@ -107,7 +107,7 @@
 #opening .couple3[data-pose=hug]:after{content:'♥';position:absolute;top:-16px;left:38%;color:#ffafae;font-size:22px}
 #opening .couple3[data-pose=sit]{top:76%;left:18%!important}
 #opening .couple3[data-pose=sit] canvas{transform:scaleY(.82);transform-origin:bottom}
-#opening .tv3{position:absolute;left:80%;top:27%;width:16.8%;height:21.6%;clip-path:polygon(0 7%,100% 0,100% 72%,89% 74%,88% 100%,0 91%);object-fit:cover;opacity:.79;pointer-events:none}
+#opening .stage28>img.tv3{position:absolute;left:80.1%;top:27.1%;width:16.4%;height:22%;max-width:none;clip-path:polygon(0 9%,100% 0,100% 65%,88% 66%,88% 100%,0 90%);object-fit:cover;opacity:.72;pointer-events:none}
 .tv3:not([src]){display:none}
 .rain3{position:absolute;left:37.4%;top:4.5%;width:34.8%;height:40%;border-radius:52% 52% 0 0/65% 65% 0 0;pointer-events:none;overflow:hidden}
 [data-sky=rain] .rain3{background:#21456659}
@@ -184,3 +184,112 @@
 #loft5 input{height:42px}
 @media(max-aspect-ratio:1/1){#loft5[open]{align-content:center;grid-template-rows:auto auto auto;row-gap:3vh}}
 @media(min-aspect-ratio:1.55/1) and (max-height:540px){#loft5 section{width:min(100%,(100dvh - 24px)*1.4)}}
+
+/* La escena y los controles ocupan bandas distintas. */
+#opening .cabin28{--base:#102421;--ink:#f8f1da;--mint:#d7efbc;--line:#e5f2da25;--pad:clamp(12px,3vw,42px);--top:max(78px,calc(64px + env(safe-area-inset-top)));--bottom:max(82px,calc(70px + env(safe-area-inset-bottom)));background:var(--base);font:500 14px/1.35 system-ui;color:var(--ink)}
+#opening .cabin28 *{box-sizing:border-box}
+#opening .cabin28 .port28{inset:var(--top) 0 var(--bottom);background:#15231c}
+#opening .cabin28 .stage28{margin:auto;width:177.78cqh;min-width:min(100%,212cqh)}
+#opening .cabin28 .stage28:after{background:linear-gradient(180deg,#170f1721,transparent 23%,transparent 70%,#0916114a)}
+#opening .cabin28 .stage28 .spot28,#opening .cabin28 .stage28 .couple3{border:0!important;box-shadow:none;background:transparent!important;outline-offset:0;padding:0}
+#opening .cabin28 .stage28 .spot28{min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+#opening .cabin28 .spot28:before{box-sizing:border-box;width:13px;height:13px;border:2px solid #fffce7;background:#ebc37c;box-shadow:0 0 0 5px #2a221e55,0 0 0 6px #fff8e060,0 2px 7px #1b120c88}
+#opening .cabin28 .spot28 span{opacity:0;top:auto;bottom:calc(50% + 17px);font:550 12px/1.3 system-ui;color:var(--ink);background:#0e2522f2;border:1px solid var(--line);padding:6px 11px}
+#opening .cabin28 .spot28:is(:first-of-type,:hover,:focus-visible) span{opacity:1}
+#opening .cabin28 .spot28:is(:hover,:focus-visible){z-index:4}
+#opening .cabin28 .spot28:is(:hover,:focus-visible):before{background:#a5d884}
+#opening .cabin28 .spot28:nth-of-type(4) span{left:4px}
+#opening .cabin28 .couple3{top:68%;left:36%}
+#opening .cabin28 .bar28,#opening .cabin28 .foot28{left:0;right:0;padding:0 var(--pad);gap:12px;text-shadow:none}
+#opening .cabin28 .bar28{top:0;height:var(--top);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+#opening .bar28 .brand28{display:flex;align-items:center;gap:16px}
+#opening .bar28 .brand28 small{display:block;color:#efd59e;font:600 11px system-ui;letter-spacing:.13em;white-space:nowrap}
+#opening .bar28 .brand28 strong{font:normal clamp(20px,2.6vw,31px)/1.1 Georgia,serif;white-space:nowrap}
+#opening .cabin28 .bar28>span{position:static;font:500 13px system-ui;color:#c0cfc3;margin-right:auto}
+#opening .cabin28 :is(.nav28,.deck28){background:transparent;border:0;gap:6px;padding:0}
+#opening .cabin28 :is(.nav28,.deck28) button,#opening .cabin28 .foot28 :is(.launch4,.play5){border-radius:14px;background:#ffffff0b;border:1px solid var(--line);color:var(--ink);font:600 14px/1.15 system-ui;min-height:44px;padding:10px 15px;text-align:center;box-shadow:none;letter-spacing:0;white-space:nowrap}
+#opening .cabin28 .nav28 button:first-child{background:none;border-color:transparent;color:#cde2cc}
+#opening .cabin28 .nav28 .mail3{font-size:18px;width:44px;padding:0;order:1}
+#opening .cabin28 .nav28 button:nth-child(2){order:2}
+#opening .cabin28 .foot28{height:var(--bottom);bottom:0;padding-bottom:env(safe-area-inset-bottom);justify-content:center;flex-direction:row}
+#opening .cabin28 .foot28>span{font:500 13px system-ui;color:#c0cfc3;margin-right:auto;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opening .foot28>span:after{content:none}
+#opening .cabin28 .foot28 :is(.play5,.launch4){position:static;pointer-events:auto;flex:none}
+#opening .cabin28 .foot28 .play5,#opening .cabin28 .deck28 button:first-child{background:var(--mint);color:var(--base)}
+#opening .cabin28 .foot28 .play5{padding-inline:26px}
+#opening .cabin28 .foot28 .launch4{order:1}
+#opening .cabin28 .deck28{order:2;gap:0;border:1px solid var(--line);border-radius:16px;background:#0715127a;padding:3px;min-width:0;max-width:min(42vw,360px)}
+#opening .cabin28 .deck28 button{border:0;background:none;font-size:13px;padding:0 8px;min-height:38px}
+#opening .cabin28 .deck28 button:not(:nth-child(2)){font-size:17px;flex:0 0 38px;border-radius:12px}
+#opening .cabin28 .deck28 button:nth-child(2){min-width:0;max-width:none;font-weight:500}
+#opening .cabin28 :is(.nav28,.foot28) button:hover{filter:brightness(1.12);border-color:#f7e7bd70}
+#opening .cabin28 .zones52{display:flex;position:absolute;bottom:calc(var(--bottom) + 10px);left:50%;transform:translateX(-50%);background:#102520f2;border:1px solid var(--line);border-radius:20px;padding:3px;z-index:4}
+#opening .cabin28 .zones52 button{border:0;background:none;min-height:32px;padding:6px 15px;font:550 12px system-ui;color:#d6ded0;border-radius:18px}
+#opening .cabin28 .zones52 button[aria-pressed=true]{background:#f4eaca;color:#102520}
+#opening .cabin28 .links28{top:calc(var(--top) - 3px);right:var(--pad);max-height:calc(100% - var(--top) - 12px);width:min(410px,100% - 2 * var(--pad));background:#102824;border:1px solid var(--line);padding:16px;border-radius:20px;text-shadow:none}
+#opening .links28 .title28{background:none;margin:0;padding:0}
+#opening .links28 .title28 strong{font:normal 24px Georgia,serif}
+#opening .links28 .grid28{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#opening .links28 .grid28 button{white-space:normal;overflow-wrap:anywhere;padding:12px;text-align:left;font:550 14px/1.3 system-ui;min-height:48px;color:#f3f3da;background:#f7ffed0c;border:1px solid var(--line);border-radius:12px}
+#opening .links28 .grid28 button:hover{background:#37564a}
+#opening .links28 .title28 button{border:none;background:none;color:#cbdfbc;font-size:13px}
+#opening .cabin28:has(.links28:not([hidden])) .stage28 .spot28 span{opacity:0}
+@media(max-width:790px){
+ #opening .bar28 .brand28 small,#opening .cabin28 .foot28>span{display:none}
+ #opening .cabin28 .bar28{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 1fr;gap:0 4px}
+ #opening .bar28 .brand28{align-self:end}
+ #opening .cabin28 .bar28>span{align-self:start;font-size:11px;margin-top:3px;white-space:nowrap}
+ #opening .cabin28 .nav28{grid-column:2;grid-row:1/3;gap:3px}
+ #opening .cabin28 .nav28 button{font-size:12px;padding:6px 10px}
+ #opening .cabin28 .nav28 .mail3{width:40px}
+ #opening .cabin28 .foot28{gap:7px}
+ #opening .cabin28 .foot28 :is(.launch4,.play5){padding-inline:13px;font-size:13px}
+ #opening .cabin28 .deck28{flex:1;max-width:300px}
+}
+@media(max-width:390px){
+ #opening .cabin28 .nav28 button{padding-inline:6px}
+ #opening .cabin28 .nav28 button:first-child{max-width:69px;overflow:hidden;text-overflow:ellipsis}
+ #opening .bar28 .brand28 strong{font-size:18px}
+ #opening .cabin28 .deck28 button:nth-child(2){padding-inline:2px;font-size:12px}
+ #opening .cabin28 .foot28 :is(.play5,.launch4){padding-inline:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #opening .cabin28{--top:54px;--bottom:54px}
+ #opening .cabin28 .bar28>span,#opening .cabin28 .foot28>span{display:none}
+ #opening .bar28 .brand28{grid-row:1/3;align-self:center}
+ #opening .cabin28 .stage28 .spot28{min-width:32px;min-height:32px}
+ #opening .cabin28 .spot28:first-of-type:not(:hover):not(:focus-visible) span{opacity:0}
+ #opening .cabin28 .couple3 canvas{width:23px}
+}
+#opening .cabin28 .deck28{width:clamp(204px,20vw,320px);max-width:none}
+#opening .cabin28 .deck28 button:nth-child(2){flex:1}
+#opening .cabin28 .deck28 button:first-child{font-size:0;display:grid;place-items:center;padding:0}
+#opening .cabin28 .deck28 button:first-child:before{content:'';display:block;width:12px;height:14px;background:#143527;clip-path:polygon(12% 0,100% 50%,12% 100%)}
+#opening .cabin28 .deck28 button[aria-pressed=true]:before{clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+#opening .cabin28 .nav28 .mail3{font-size:0;display:grid;place-items:center;position:relative}
+#opening .cabin28 .nav28 .mail3:before{content:'';width:18px;height:13px;border:1.5px solid #f9eac9;border-radius:3px;background:linear-gradient(35deg,transparent 44%,#f9eac9 46% 53%,transparent 55%) left top/50% 68% no-repeat,linear-gradient(-35deg,transparent 44%,#f9eac9 46% 53%,transparent 55%) right top/50% 68% no-repeat}
+#opening .cabin28 .nav28 .mail3[data-unread=true]:after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#efb575}
+#opening .cabin28 .nav28 button[aria-expanded=true]{color:#102421;background:#f4eaca}
+#fm28 .fmTop{position:sticky;top:-22px;background:#102d29;z-index:3;min-height:55px}
+#fm28 .fmClose{order:3;min-width:42px;border-radius:50%}
+#fm28 .keys28{display:grid;grid-template-columns:1fr 1.35fr 1fr 42px}
+#fm28 .keys28 button{min-width:0;font-size:clamp(11px,3.1vw,13px);padding:4px 1px;letter-spacing:0}
+#fm28 .fmTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:15px;background:#041c1c80}
+#fm28 .fmTabs button{border:none;background:none;min-height:38px;font-size:12px;color:#d5e6db;padding:3px}
+#fm28 .fmTabs button[aria-pressed=true]{background:#d5eab9;color:#15312c}
+@media(max-width:520px){#fm28 .fmTop{top:-12px}}
+@media(max-width:790px){#opening .cabin28 .deck28{width:auto;max-width:300px}}
+@media(max-width:345px){#opening .cabin28 .deck28 button:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){#opening .cabin28 *{transition:none!important}}
+#opening .cabin28 .nav28 .mail3{align-content:center}
+#opening .cabin28 .stage28 .spot28:after{content:'';position:absolute;width:30px;height:30px;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#opening .cabin28 .stage28 .spot28{z-index:3}
+#opening .cabin28 .stage28 .spot28:is(:hover,:focus-visible){z-index:4}
+#opening .cabin28 .stage28 .spot28:focus-visible{outline:2px solid #fce8a1}
+#opening .cabin28 .stage28 .spot28:first-of-type{max-height:14%;max-width:26%}
+#opening .cabin28 .deck28 button[aria-pressed=true]:before{clip-path:none;background:linear-gradient(90deg,#143527 33%,transparent 33% 66%,#143527 66%)}
+#opening .cabin28 .nav28 .mail3:before{box-sizing:content-box}
+#opening .cabin28 .foot28 .play5:hover{background:#e2f7c8}
+#opening .cabin28 .deck28 button:first-child:hover{background:#e2f7c8}
+#opening .cabin28 .links28 .grid28 button:focus-visible{outline-offset:-2px}
+@media(max-width:345px){#opening .cabin28 .deck28 button:last-child{display:block;flex-basis:30px}#opening .cabin28 .deck28 button:nth-child(2){font-size:11px}}
