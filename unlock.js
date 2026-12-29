@@ -2,7 +2,7 @@
 const form=document.querySelector('#unlock'), status=document.querySelector('#status');
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
 async function unlock(value){
- const btn=form.querySelector('button');btn.disabled=true;form.setAttribute('aria-busy','true');
+ const btn=form.querySelector('[type=submit]');btn.disabled=true;form.setAttribute('aria-busy','true');
  try{
  status.textContent='Abriendo nuestros recuerdos…';
  const bytes=decode(value.trim());if(bytes.length!==32)throw Error('key');
@@ -20,7 +20,7 @@ async function unlock(value){
  window.assetUrl=s=>urls[s]||s;window.localTracks={};
  history.replaceState(null,'',location.pathname+location.search);
  const d=new DOMParser().parseFromString(p.html,'text/html');
- d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
+ d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="stylesheet" href="remake.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
  for(const t of d.querySelectorAll('style[data-file]')){t.textContent=p.css[t.dataset.file].replace(/assets\/[a-zA-Z0-9_.-]+/g,s=>urls[s]||s)}
  document.open();document.write('<!doctype html>'+d.documentElement.outerHTML);document.close();
  prepare(p);
@@ -53,6 +53,7 @@ function prepare(p){
  .replace('if(time>=total)setPlaying(false)', 'if(time>=total){setPlaying(false);close();window.memory(14)}');
 
  code['route.js']=code['route.js']
+ .replace('window.routeGo=go;', 'window.stopTravel28=cancel;window.routeGo=go;')
  .replace(/const token=i=>[^;]+;/,`const token=i=>i===1?'clip-1':i===2?shots[1][0]:shots[i][0];
  for(let i=1;i<shots.length-1;i++)tokens[token(i)]=shots[i][2];
  
@@ -512,6 +513,7 @@ function world9({key,ids,src,shots,seen,badges,complete,hub,scene,reduced,sound}
  }
  clear=()=>{};note.addEventListener('close',()=>{page=-1;clear()});
  map.textContent='Mundo';map.onclick=()=>open();
+ if(typeof remake==='function')try{remake({open,read,write,scene,sound,reduced,map,calendar:calendar9})}catch{document.querySelector('#opening .opening-inner').hidden=false}
  import('./town.js').then(m=>m.start({read,write,map,pair:ten.pair,sound,open,hub,entries,calendar:calendar9,reduced,tap,photo:i=>{index=i;open(1)}})).catch(()=>{map.textContent='Jardín'});
  function garden(el){
  let bed=0; const draw=()=>{
@@ -595,7 +597,7 @@ function world9({key,ids,src,shots,seen,badges,complete,hub,scene,reduced,sound}
  const special=calendar9().special;if(special){const p=document.createElement('small');p.className='event9';p.textContent='✦ '+special;$('#introLine').before(p)}
  let skip=false;
  $('#skip').addEventListener('click',()=>skip=true);$('#resumeJourney').addEventListener('click',()=>skip=true);
- $('#opening').addEventListener('close',()=>{if(!skip&&!reduced&&!note.open)intro9(entries)});
+ $('#opening').addEventListener('close',()=>{if(!skip&&!reduced&&!note.open&&!document.querySelector("#opening.remake"))intro9(entries)});
 }
 function intro9(entries,replay=false){
  if(document.querySelector('#cinema9'))return;

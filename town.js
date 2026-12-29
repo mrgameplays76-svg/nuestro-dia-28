@@ -12,7 +12,9 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const q=s=>dlg.querySelector(s),veil=q('.veil'),paper=q('.paper')
  let who='',s=read('world12',fresh()),side=0,remote,live,online=false,tm,stop=()=>{},invite,outgoing,partnerAt=0,active='',match,gameObj,peer
  const send=v=>live?.send(v),other=()=>remote&&Date.now()-remote.time<12500?remote:null
- const world=walk({q,dlg,s:()=>s,side:()=>side,remote:other,travel,atlas,read,reduced,send})
+ const seasons=['Verano','Otoño','Invierno','Primavera'],season=Math.floor((Number(calendar().stamp.slice(5,7))%12)/3)
+ const weather=()=>s.weather??(season===2?1:0)
+ const world=walk({q,dlg,season,weather,vehicle:()=>s.vehicle||0,s:()=>s,side:()=>side,remote:other,travel,atlas,read,reduced,send})
  const level=()=>Math.min(100,1+Math.floor(s.xp/60)),rank=()=>q('.rank').textContent='Nv. '+level()+' · ♥ '+s.coins
  function save(){s.at=Date.now();write('world12'+who,s);rank()}
  function say(t){clearTimeout(tm);q('.toast').textContent=t;tm=setTimeout(()=>q('.toast').textContent='',2600)}
@@ -45,27 +47,27 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  list([['Empezar el paseo',dismiss,true],['Ver el mapa',atlas],['Álbum',gallery],['Los dos',social]]);write('welcome12',true)
  }else if(calendar().special)say(calendar().special)
  }
- function menu(){panel('Todo a mano');list([['Mapa',atlas],['Álbum',gallery],['Casita',house],['Juegos',games],['Música',music],['Los dos',social],['Misiones',quests],['Resumen',stats],['Ajustes',()=>old(5)],['Agregar foto',()=>old(4)],['Cielo',()=>old(2)],['Jardín',()=>old(0)],['Editar y compartir',()=>old(7)],['Logros',()=>exit(()=>hub(2))],['Calendario',()=>exit(()=>hub(3))],['Volver a la historia',()=>exit()]])}
+ function menu(){panel('Todo a mano');list([['Mapa',atlas],['De paseo',transport],['Modo foto',camera],['Álbum',gallery],['Restaurante',restaurant],['Almacén',market],['Cápsulas',capsules],['Nuestro año',wrap],['Casita',house],['Juegos',games],['Música',music],['Los dos',social],['Misiones',quests],['Resumen',stats],['Ajustes',()=>old(5)],['Agregar foto',()=>old(4)],['Cielo',()=>old(2)],['Jardín',()=>old(0)],['Editar y compartir',()=>old(7)],['Logros',()=>exit(()=>hub(2))],['Calendario',dates],['Volver a la historia',()=>exit()]])}
  function atlas(){panel('¿Dónde vamos?',s.visits.length+' / 12 lugares');list(places.map(o=>[(s.visits.includes(o.i)?'✓ ':'')+o.name,()=>travel(o.i)]));list([['Menú',menu],['Misiones',quests],['Mi personaje',closet]])}
  function travel(i){
- const o=places[i];world.pos.x=o.x;world.pos.y=o.y+25
+ const yr=annual();if(!yr.places.includes(i))yr.places.push(i);const o=places[i];world.pos.x=o.x;world.pos.y=o.y+25
  world.refresh();if(!s.visits.includes(i)){s.visits.push(i);award(o.name,35,6)}
  const unlock=(n,f)=>()=>level()>=n?f():say('Se abre en el nivel '+n)
  const pages=[house,cinema,games,null,farm,null,null,null,null,null,null,closet]
  if(pages[i])return pages[i]()
  panel(o.name,['','','','04 de diciembre · El sur','','Una mesa para dos','A la orilla del mar','19 de noviembre','Una ficha para cada uno','Pide un deseo a las 22:28','El regalo de Navidad'][i])
  list(({
- 3:[['Las cinco postales',()=>slides([4,5,6,7,8])],['Puente rojo',()=>exit(()=>photo(7))],['Fogata',()=>game('fogata')],['Pescar',()=>game('pesca')],['Cabaña',unlock(25,()=>{panel('Cabaña del bosque');image(4);list([['Pescar',()=>game('pesca')],['Encender fuego',()=>game('fogata')]])})],['Viajar al sur',()=>go(7)]],
- 5:[['Cocinar',()=>game('cocina')],['Pedir algo',()=>gesture('☕')],['Picnic',unlock(20,()=>slides([1,4,7,8]))]],
+ 3:[['Las cinco postales',()=>slides([4,5,6,7,8])],['Puente rojo',()=>exit(()=>photo(6))],['Fogata',()=>game('fogata')],['Pescar',()=>game('pesca')],['Cabaña',unlock(25,()=>{panel('Cabaña del bosque');image(4);list([['Pescar',()=>game('pesca')],['Encender fuego',()=>game('fogata')]])})],['Viajar al sur',()=>go(7)]],
+ 5:[['Restaurante',restaurant],['Almacén',market],['Cocinar',()=>game('cocina')],['Pedir algo',()=>gesture('☕')],['Picnic',unlock(20,()=>slides([1,4,7,8]))]],
  6:[['Pescar',()=>game('pesca')],['Tesoro',()=>game('tesoro')],['Isla secreta',unlock(28,()=>secret(false))]],
  7:[['Volver a esa noche',()=>go(6)],['Radio',music],['Carrera',()=>game('carrera')]],
  8:[['Ping pong',()=>game('ping')],['Laberinto',()=>game('laberinto')],['Juegos clásicos',()=>old(3)]],
- 9:[['Sentarse',()=>gesture('☕')],['Constelaciones',()=>old(2)],['Calendario',()=>exit(()=>hub(3))],['Aurora',unlock(50,()=>secret(true))]],
+ 9:[['Sentarse',()=>gesture('☕')],['Constelaciones',()=>old(2)],['Calendario',dates],['Aurora',unlock(50,()=>secret(true))]],
  10:[['Abrir el recuerdo',()=>go(13)],['Regalar',()=>gesture('🎁')],['Armar una foto',()=>game('puzzle')]]
  })[i]);btn('Salir a caminar',dismiss)
  }
  function poses(){panel('Aquí contigo');list(['♥ Abrazo','♡ Beso','∞ De la mano','♪ Bailar','☕ Sentarse','🌷 Regalar flor','🎁 Regalo','✦ Saludar'].map(t=>[t,()=>gesture(t.split(' ')[0])]))}
- function gesture(t){dismiss();world.gesture(t);if(t==='🌷')s.flowers++;if(['♥','♡'].includes(t))s.hearts++;save();send({emote:t});if(t==='☕'&&world.near()?.i===9&&!s.bench){s.bench=true;award('Banca secreta',60,28)}}
+ function gesture(t){dismiss();world.gesture(t);if(t==='🌷'){s.flowers++;annual().flowers++}if(['♥','♡'].includes(t))s.hearts++;save();send({emote:t});if(t==='☕'&&world.near()?.i===9&&!s.bench){s.bench=true;award('Banca secreta',60,28)}}
  function secret(aurora){panel(aurora?'Aurora austral':'Isla del 28');const a=node('canvas','',paper,'screen12'),g=a.getContext('2d');let id
  function paint(t){const grad=g.createLinearGradient(0,0,0,150);grad.addColorStop(0,aurora?'#142949':'#902e63');grad.addColorStop(.6,aurora?'#26ae99':'#ffab58');grad.addColorStop(1,'#173747');g.fillStyle=grad;g.fillRect(0,0,300,150);g.fillStyle='#ffe4aa';for(let i=0;i<80;i++)g.fillRect(i*37%300,i*i%84,1,1)
  for(let j=0;j<55;j++){g.fillStyle=aurora?'#9fffab40':'#ffe79f59';g.fillRect(150+Math.sin(j*42+t/800)*j,90+j,12,1);if(aurora)g.fillRect(j*6,18+Math.sin(j*.18+t/800)*16,5,24)}
@@ -87,10 +89,10 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const use=[film,music,()=>game('cocina'),games,()=>gesture('☕'),()=>gesture('☾'),()=>{h.dim=!h.dim;change()},()=>slides([h.frame]),farm,pet]
  list([['Usar · '+labels[k],use[k],true],['Girar',()=>{h.turns[k]=((h.turns[k]||0)+1)%4;change()}],...(k===7?[['Otra foto',()=>{h.frame=(h.frame+1)%9;change()}]]:[])])
  }else p('Selecciona un objeto para usarlo o toca un espacio vacío para moverlo.')
- list([['Pared',()=>{h.wall=(h.wall+1)%4;change()}],['Piso',()=>{h.floor=(h.floor+1)%4;change()}],['Mascota',pet],['Casa clásica',()=>old(6)],['Huerto',farm],['Vestidor',closet]])
+ list([['Caminar por la casa',inside],['Pared',()=>{h.wall=(h.wall+1)%4;change()}],['Piso',()=>{h.floor=(h.floor+1)%4;change()}],['Mascota',pet],['Casa clásica',()=>old(6)],['Huerto',farm],['Vestidor',closet]])
  }
  function pet(){
- const a=read('pet10',null);panel(a?.name||'Nuestra mascota')
+ const a=read('pet10',null);panel(a?.name||'Nuestra mascota');if(a)p(({ '🐈':'Curiosa · Le gusta descansar en casa','🐕':'Aventurero · Le encanta pasear','🐇':'Juguetón · Prefiere el huerto'})[a.icon]||'')
  const set=v=>{write('pet10',v);window.shareItem10?.('pet',v);pet()}
  if(!a){p('Elijan a quién adoptar.');list(['🐈','🐕','🐇'].map(icon=>[icon,()=>set({icon,love:1})]));return}
  const icon=p(a.icon+(a.hat||'')+'  ·  '+a.love+' corazones'+(a.sleep?' · Durmiendo':''))
@@ -110,7 +112,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const id=setTimeout(farm,5000);stop=()=>clearTimeout(id)
  }
  function closet(i=side){
- panel('Vestidor','Taller · ♥ '+s.coins)
+ panel('Vestidor','Taller · ♥ '+s.coins);list([['Transporte',transport],['Almacén',market]])
  const look=s.looks[i],a=node('canvas','',paper,'portrait');a.width=100;a.height=50
  const g=a.getContext('2d');person(g,35,45,s.looks[0]);person(g,65,45,s.looks[1])
  if(!who)list(names.map((x,j)=>[x,()=>{side=j;closet(j)},j===i]))
@@ -155,7 +157,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  if(cal.special)list([claim('event'+cal.stamp,cal.special,true,80)])
  if(peer?.mission?.date===cal.stamp)list([claim('quest'+peer.mission.id,peer.mission.title,peer.mission.kind?s.flowers>s.base:s.wins>s.daily,peer.mission.xp)])
  p('5 · Truco de mascota  /  10 · Más huerto  /  15 · Dorado  /  20 · Picnic  /  25 · Cabaña  /  28 · Isla secreta  /  50 · Aurora')
- list([['Arcade',games],['Gestos',poses],['Calendario',()=>exit(()=>hub(3))]])
+ list([['Arcade',games],['Gestos',poses],['Calendario',dates]])
  }
  function stats(){
  panel('Nuestro año','Desde la versión 12')
@@ -251,17 +253,98 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  ...Object.entries({gato:'Gato',puzzle:'Puzzle',cocina:'Cocina',laberinto:'Laberinto',tesoro:'Tesoro',pesca:'Pesca',carrera:'Carrera',ping:'Ping pong',fogata:'Fogata'}).map(([k,t])=>[t,()=>game(k)]),['11 clásicos',()=>old(3)],['Los dos',social]])}
  function game(type,id=null,leader=true){
  panel('Arcade',id?'En línea':'En este dispositivo');match=id
- gameObj=arcade({type,id,leader,names:leader===!side?names:[...names].reverse(),node,p,btn,board,paper,list,entries,send:v=>send({...v,match:id}),won:()=>{s.wins++;award('Partida completada',40,8)},back:games})
+ gameObj=arcade({type,id,leader,names:leader===!side?names:[...names].reverse(),node,p,btn,board,paper,list,entries,send:v=>send({...v,match:id}),won:()=>{annual().games++;s.wins++;award('Partida completada',40,8)},back:games})
  stop=()=>{gameObj?.close();gameObj=null;match=null}
  }
  setInterval(()=>{
  if(d.hidden)return
  const a=sound.snapshot();if(a.enabled&&!audio.paused)s.music[a.i]+=5
- if(dlg.open){s.seconds+=5;if(Date.now()-partnerAt<14000)s.duo+=5}
+ if(dlg.open){const yr=annual();yr.seconds+=5;s.seconds+=5;if(Date.now()-partnerAt<14000){s.duo+=5;yr.duo+=5}}
  if(dlg.open||a.enabled)save()
  if(online){send({present:true});sync()}
  q('.duo').textContent=invite&&invite.exp>Date.now()?'Invitación':Date.now()-partnerAt<14000?'● Los dos':'Los dos'
  },5000)
  for(const [k,fn] of Object.entries({pose:poses,atlas,leave:()=>exit(),menu,rank:quests,duo:social}))q('.'+k).onclick=()=>fn()
+ function dates(){
+ panel('Calendario',calendar().stamp+' · Chile')
+ const day=calendar().stamp,months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
+ const events=[['01-01','Año nuevo'],['02-14','San Valentín'],['04-04','Cumpleaños de '+names[0]],['07-28','Nuestro aniversario',0],['07-29','Dos entradas',2],['08-20','Modo cooperativo',3],['09-28','A mi lado',4],['10-03','Cumpleaños de '+names[1],5],['10-31','Noche de disfraces'],['11-19','Neón',6],['12-04','San Fabián',7],['12-25','Navidad',13]]
+ const future=events.map(([md,title,i])=>({date:(+day.slice(0,4)+(md<day.slice(5)?1:0))+'-'+md,title,i})).sort((a,b)=>a.date.localeCompare(b.date))
+ p('Próxima fecha · '+future[0].title+' · '+future[0].date)
+ list([['Cada 28',()=>exit(()=>hub(3))],['Cápsulas',capsules],['Misiones',quests],['Nuestro año',stats]])
+ list(future.map(({date,title,i})=>[date.slice(-2)+' '+months[+date.slice(5,7)-1]+' · '+title,()=>i!=null?go(i):say(date+' · '+title),day===date]))
+ }
+ function capsules(){
+ panel('Cápsulas del tiempo')
+ p('Guarda una foto del recorrido para volver a verla en una fecha especial. El original permanece en el álbum.')
+ const a=node('select');entries.slice(0,9).forEach((e,i)=>node('option',e.title,a).value=i)
+ const b=node('input');b.type='date';b.min=calendar().stamp;b.value=b.min
+ const set=s.capsules||[]
+ btn('Guardar cápsula',()=>{if(!b.value||b.value<b.min)return say('Elige una fecha futura');if(set.length>=60)return say('Ya tienes 60 cápsulas');s.capsules=[...set,{day:b.value,pic:+a.value}];save();capsules()})
+ if(set.length)list(set.map(x=>[x.day+(x.day<=b.min?' · Abrir':' · Cerrada'),()=>x.day<=b.min?slides([x.pic]):say('Se abre el '+x.day)]))
+ btn('Capítulos compartidos',()=>old(7))
+ }
+ function transport(){
+ panel('De paseo',seasons[season]+' · '+(calendar().night?'Noche':'Día'))
+ p('Elige cómo recorrer la isla.')
+ list(['A pie','Bicicleta','Camioneta'].map((t,i)=>[t,()=>{s.vehicle=i;save();dismiss()},(s.vehicle||0)===i]))
+ list(['Despejado','Lluvia','Nieve'].map((t,i)=>[t,()=>{s.weather=i;save();dismiss()},weather()===i]))
+ btn('Modo foto',camera)
+ }
+ function camera(){
+ dismiss();world.refresh()
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ if(!dlg.open||!veil.hidden)return
+ const source=q('.terrain'),a=d.createElement('canvas');a.width=source.width*2;a.height=source.height*2
+ const c=a.getContext('2d');c.drawImage(source,0,0,a.width,a.height)
+ c.fillStyle='#081f20bd';c.fillRect(0,a.height-57,a.width,57);c.fillStyle='#ffe9b3';c.font='italic 22px Georgia';c.fillText('Nuestro día 28   /   '+calendar().stamp,20,a.height-21)
+ panel('Modo foto','Una postal de la isla');const img=node('img','',paper,'photo12');img.src=a.toDataURL('image/png');img.alt='Nuestra isla'
+ list([['Guardar en el dispositivo',()=>{const link=d.createElement('a');link.download='Isla-'+calendar().stamp+'.png';link.href=img.src;link.click()}],['Otra toma',dismiss]])
+ }))
+ }
+ function market(){
+ panel('Almacén','Saldo · ♥ '+s.coins)
+ p('Usa corazones del juego para preparar una mesa o regalar flores.')
+ const products=['🍓 Frutillas','🥐 Croissants','🌷 Tulipanes']
+ const basket=s.basket||[0,0,0]
+ list(products.map((t,i)=>[t+' · ♥ 3  ('+basket[i]+')',()=>{if(s.coins<3)return say('Completa una misión para ganar corazones');basket[i]++;s.basket=basket;s.coins-=3;save();market()}]))
+ list([['Regalar ramo',()=>{if(!basket[2])return say('Faltan tulipanes');basket[2]--;gesture('🌷')}],['Restaurante',restaurant]])
+ }
+ function restaurant(){
+ panel('Mesa para dos');const basket=s.basket||[0,0,0]
+ p('Desayuno de la casa · frutillas y croissants.')
+ list([['Preparar desayuno',()=>{if(!basket[0]||!basket[1])return say('Consigue ambos ingredientes en el almacén');basket[0]--;basket[1]--;s.breakfast=(s.breakfast||0)+1;award('Desayuno para dos',20,2);slides([4,7,8])}],['Almacén',market],['Cocinar',()=>game('cocina')],['Invitar a cocinar',()=>ask('cocina')]])
+ }
+ function inside(){
+ panel('En casa','Toca un espacio para caminar')
+ const grid=board(6);grid.classList.add('room28')
+ const h=s.home,icons=['📺','📻','🧊','🎮','🛋️','🛏️','💡','🖼️','🪴',read('pet10',null)?.icon||'🐾']
+ let pos=Array.from({length:30},(_,i)=>i).find(i=>!h.items.includes(i)),path=[],timer
+ const cells=[],step=()=>{if(!path.length)return;cells[pos].textContent='';pos=path.shift();cells[pos].textContent='🧍';timer=setTimeout(step,reduced?0:155)}
+ const move=i=>{const target=h.items.indexOf(i);if(target>=0)return house(target)
+ const queue=[[pos]],visited=new Set([pos])
+ while(queue.length){const a=queue.shift(),j=a.at(-1);if(j===i){clearTimeout(timer);path=a.slice(1);step();return}
+ for(const k of [j-6,j+6,j-1,j+1])if(k>=0&&k<30&&Math.abs(j%6-k%6)<=1&&!visited.has(k)&&!h.items.includes(k)){visited.add(k);queue.push([...a,k])}}
+ say('Mueve un mueble para abrir camino')}
+ for(let i=0;i<30;i++)cells.push(btn(i===pos?'🧍':icons[h.items.indexOf(i)]||'',()=>move(i),grid))
+ stop=()=>clearTimeout(timer);list([['Decorar',house],['Almacén',market],['Restaurante',restaurant],['Volver al jardín',dismiss]])
+ }
+ function wrap(){
+ const year=calendar().stamp.slice(0,4),a=s.years?.[year]||{seconds:0,duo:0,places:[],games:0,flowers:0}
+ panel('Nuestro '+year,'Resumen del año')
+ const cards=[[a.places.length,'lugares recorridos'],[a.games,'partidas completadas'],[a.flowers,'flores regaladas'],[Math.floor(a.seconds/60),'minutos en la isla'],[Math.floor(a.duo/60),'minutos conectados juntos']]
+ const wall=node('div','',paper,'grid12')
+ cards.forEach(([n,t],i)=>{const item=node('p','',wall);node('b',n,item,'year28');node('span',t,item);if(!reduced)item.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:390,delay:i*95,fill:'both'})})
+ p('Desde el estreno del remake. El resumen histórico conserva los datos anteriores.')
+ list([['Historial',stats],['Postales',gallery],['Calendario',dates],['Logros',()=>exit(()=>hub(2))]])
+ }
+ function annual(){
+ const y=calendar().stamp.slice(0,4);s.years??={}
+ return s.years[y]??={seconds:0,duo:0,places:[],games:0,flowers:0}
+ }
+ window.town28=name=>{
+ const run={dates,gallery,games,stats:wrap}[name];if(!run)return
+ dlg.showModal();world.start(calendar().night);resetGoals();rank();run()
+ }
  resetGoals();rank();if(pair.role())window.link12()
 }

@@ -1,0 +1,89 @@
+body.gate,#opening.remake[open]{margin:0;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:20px;min-height:100dvh;background:#061f20;color:#fff5df;text-align:left;font:16px/1.45 system-ui,sans-serif;padding:max(26px,env(safe-area-inset-top)) 7vw max(24px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
+.gate *,#opening.remake *{box-sizing:border-box}
+.scenery{pointer-events:none;position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#041b1ecc 0%,#041b1e80 32%,transparent 65%),linear-gradient(0deg,#031718ba,transparent 25%),url(sur.webp) 66% 48%/cover no-repeat}
+.scenery i{position:absolute;background:#ffe498;border-radius:50%;width:3px;height:3px;box-shadow:0 0 8px 3px #ffc94675;animation:glow28 6s ease-in-out infinite alternate}
+@keyframes glow28{0%{opacity:0;transform:translate(0,16px)}55%{opacity:1}100%{opacity:.3;transform:translate(19px,-54px)}}
+.trailHead,.trailFoot{display:flex;align-items:center;justify-content:space-between;font:600 11px/1.45 system-ui;letter-spacing:.2em;text-transform:uppercase;gap:16px;color:#fff6de;text-shadow:0 1px 7px #021c1f}
+.trailHead span,.trailFoot span{display:flex;align-items:center;gap:12px}
+.trailHead svg{width:49px;height:34px}
+.trailHead small{font:inherit}
+.trailFoot span:first-child:before{content:'';width:38px;height:1px;background:#ffd08a}
+.trailFoot span:last-child{letter-spacing:.12em}
+.gate main,#opening.remake .start28{max-width:520px;width:100%;animation:rise28 .75s both}
+@keyframes rise28{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gate h1,#opening.remake .start28 h2{position:static;margin:0 0 20px;color:#fff4dc;font:400 clamp(68px,min(8.5vw,13vh),138px)/.88 Georgia,serif;letter-spacing:-.065em;text-transform:none;animation:none;text-shadow:0 2px 28px #04212059}
+.gate h1 em,#opening.remake .start28 em{font:italic 1.07em/.88 Georgia;letter-spacing:-.064em;color:#ffd699}
+.gate main>p{font:italic 21px/1.4 Georgia;color:#ffefd5;margin:0 0 36px}
+.gate form{width:min(355px,100%)}
+.gate label{display:block;text-transform:uppercase;font-size:11px;letter-spacing:.18em;margin-bottom:9px;font-weight:650;color:#c9dcd1}
+.gate form div{display:flex;background:#061e21a8;border:1px solid #d6efdb6b;align-items:center;border-radius:10px;backdrop-filter:blur(12px)}
+.gate form div:focus-within{outline:2px solid #ffd699}
+.gate input,.gate button{color:inherit;background:none;border:0;font:inherit;padding:15px 18px;cursor:pointer}
+.gate input{width:100%;min-width:0;cursor:text;outline:none}
+.gate input::placeholder{color:#ccdbd3}
+.gate form div button{font-size:13px}
+.gate form>button,#opening.remake .start28 .play28{margin:13px 0 5px;display:flex;justify-content:space-between;align-items:center;background:#ffdb9c;color:#102722;border-radius:10px;font:650 16px/1.3 system-ui;letter-spacing:0;min-height:54px;padding:13px 20px;width:100%;transition:background .2s,transform .2s}
+.gate form>button:hover,#opening.remake .start28 .play28:hover{background:#ffe9bf;transform:translateY(-2px)}
+.gate form>button:disabled{opacity:.65}
+.gate #status{min-height:21px;margin:4px 0;font-size:14px}
+#opening.remake .start28 nav{display:grid;grid-template-columns:1fr 1fr;max-width:390px;gap:4px 10px}
+#opening.remake .start28 button{margin:0;padding:8px 0;min-height:45px;display:flex;align-items:center;text-align:left;gap:10px;cursor:pointer;background:none;color:#fff7e8;border:0;border-bottom:1px solid #fff4d92e;font:550 15px/1.3 system-ui;letter-spacing:0;border-radius:0;text-transform:none;transition:color .25s,transform .25s}
+#opening.remake .start28 button:hover{color:#ffdb9c;transform:translateX(4px)}
+#opening.remake .start28 button svg{width:21px;height:21px;flex:none;color:#ffda99}
+#opening.remake .play28{grid-column:1/-1}
+#opening.remake .opening-inner{margin:auto;padding:24px;background:#052020ec;border-radius:20px;text-align:center}
+#opening.remake .opening-inner>:is(.over,#countIn,.second,.third,#resumeJourney),#opening.remake #skip,#opening.remake>.dust,#opening.remake [hidden]{display:none!important}
+#opening.remake .opening-inner h2{font-size:40px;margin:0 0 14px}
+#opening.remake .opening-inner>*{animation:none}
+#opening.remake .opening-inner .back28{background:none;color:#ffdcac;border:0;min-height:44px;cursor:pointer}
+#home{white-space:nowrap;min-width:75px;width:auto!important}
+#screen #shots .camera{transition:filter .9s}
+body[data-song=flower] #screen #shots .camera{filter:saturate(.97) sepia(.12)}
+body[data-song=drive] #screen #shots .camera{filter:contrast(1.07) saturate(1.13)}
+#screen #when{letter-spacing:.19em;color:#ffe6b3}
+#screen #heading{font-family:Georgia,serif;font-style:italic;letter-spacing:-.045em}
+#screen .veil28{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:screen;opacity:0}
+#town12 .paper{background:linear-gradient(150deg,#163a34fa,#071f21fa);border-color:#e7c89060}
+#town12 .paper button.on,#town12 .near{background:#ffe1a7}
+#town12 .rail button{border-radius:24px}
+#town12 .rail .near{background:#ffe1a7;color:#102722}
+#town12 .rail .rank{color:#ffda99}
+#town12 .terrain{image-rendering:auto}
+#town12 .room28{perspective:750px;background:linear-gradient(#1c423b,#0c2120);border-radius:14px;padding:10px}
+@media(max-aspect-ratio:1/1){
+ body.gate,#opening.remake[open]{padding-inline:6vw;gap:12px}
+ .scenery{background:linear-gradient(#03171955,transparent 21%,#041b1e0a 33%,#051e20ee 57%,#051e20 75%),url(sur.webp) 76% top/auto 58% no-repeat,#051e20}
+ .gate main,#opening.remake .start28{margin:auto auto 0;padding-top:31dvh}
+ .gate h1,#opening.remake .start28 h2{font-size:clamp(44px,12.6vw,80px);margin-bottom:12px;line-height:1}
+ .gate h1 br,#opening.remake .start28 h2 br{display:none}
+ .gate main>p{font-size:18px;margin-bottom:22px}
+ .gate form,#opening.remake .start28 nav{width:100%;max-width:none}
+ .trailHead,.trailFoot{font-size:9px;letter-spacing:.12em}
+ .trailFoot{margin-top:auto;padding-top:12px}
+ .trailFoot span:first-child:before{display:none}
+ #opening.remake .start28 button{font-size:14px}
+}
+@media(max-height:530px) and (orientation:landscape){.gate h1,#opening.remake .start28 h2{font-size:48px}.gate h1 br,#opening.remake .start28 h2 br{display:none}.gate main>p{margin-bottom:10px}.trailFoot{display:none}body.gate,#opening.remake[open]{gap:10px;padding-block:12px}}
+@media(prefers-reduced-motion:reduce){.scenery i,.gate main,#opening.remake .start28{animation:none}}
+#town12 .year28{font:italic 44px Georgia;display:block;color:#ffdb9c}
+#town12 .paper .room28 button{background:#926b4e;border-radius:4px}
+#town12 .paper .room28 button:nth-child(even){background:#79573c}
+#town12 .paper .room28 button:hover{background:#bb9655}
+body .bar #home{font:600 14px system-ui;border:1px solid #fff4;border-radius:30px;padding:10px 14px;min-height:42px;background:#0419167a}
+body #screen #intro h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.055em}
+body #deck{background:linear-gradient(transparent,#02120ff0)}
+body #deck #line{overflow:visible;position:relative;height:3px;background:#fff4;cursor:pointer;touch-action:none}
+body #deck #line:before{content:'';position:absolute;inset:-16px 0;z-index:1}
+body #deck #line span{background:linear-gradient(90deg,#ffcf89,var(--tone))}
+body #deck #line i{position:absolute;inset-block:-2px;width:2px;background:#ffefca;pointer-events:none}
+#screen #intro,#screen #copy{z-index:4}
+#screen #copy .word{padding-bottom:.06em}
+#screen #tint{transition:background .75s,box-shadow .75s}
+#screen[data-index="6"] #tint{background:linear-gradient(105deg,#190632d6,#c0316925 65%,transparent),linear-gradient(transparent 60%,#120521ac)}
+#screen[data-index="7"] #tint{background:linear-gradient(105deg,#221b0dda,transparent 65%),linear-gradient(transparent 60%,#2f1f10bc)}
+#screen[data-index="3"] #tint{background:linear-gradient(105deg,#10173ad9,transparent 65%),linear-gradient(transparent 65%,#0a103be0)}
+#screen[data-index="5"] #tint{background:linear-gradient(105deg,#3d1928df,transparent 65%),linear-gradient(transparent 60%,#35162dc2)}
+body #note[open]{background:linear-gradient(140deg,#102f2a,#071a1a);border:1px solid #d9c99a66;border-radius:24px}
+#opening.remake .start28 nav button:focus-visible,.gate button:focus-visible{outline:2px solid #fff7dd;outline-offset:3px}
+#opening.remake .start28 .play28 span{font-size:23px;line-height:1}
+@media(max-width:650px){body .bar #home{font-size:12px;padding:7px 10px}body #screen #tint{background:linear-gradient(#0417177a,transparent 25%,#04161730 44%,#031413ed 76%,#031413)}body #screen #copy #story{font-size:clamp(15px,2dvh,20px);line-height:1.4}}
