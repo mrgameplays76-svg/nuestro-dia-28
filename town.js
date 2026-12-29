@@ -1,0 +1,267 @@
+import {walk,places,person,free} from './world.js'
+import {connect} from './live.js'
+import {arcade} from './games.js'
+const fresh=()=>({at:0,xp:0,coins:28,owned:[],visits:[],wins:0,flowers:0,hearts:0,pics:{},music:[0,0,0],seconds:0,duo:0,harvest:0,
+ looks:[['#769457','#292025','#d89869',false,false,false,false],['#92c9b1','#291e2a','#f4bd8d',true,true,false,true]],
+ home:{at:0,wall:0,floor:0,frame:4,items:[0,2,5,9,13,17,19,22,25,29],turns:{}},farm:{at:0,plots:[0,0,0,0,0,0]}})
+export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduced,tap,photo}){
+ const d=document,$=s=>d.querySelector(s),names=window.names9,dlg=d.createElement('dialog')
+ dlg.id='town12';dlg.setAttribute('aria-label','Nuestro pueblo')
+ dlg.innerHTML='<canvas class="terrain" aria-label="Mapa del pueblo"></canvas><div class="rail top12"><button class="rank"></button><button class="duo">Los dos</button><button class="atlas">Mapa</button><button class="leave" aria-label="Volver a la historia">✕</button></div><div class="stick"><b></b></div><div class="rail bottom12"><button class="pose" aria-label="Gestos">♡</button><button class="near">Explorar</button><button class="run">Correr</button><button class="menu">Menú</button></div><div class="veil" hidden><div class="paper"></div></div><div class="toast" role="status"></div>'
+ d.body.append(dlg)
+ const q=s=>dlg.querySelector(s),veil=q('.veil'),paper=q('.paper')
+ let who='',s=read('world12',fresh()),side=0,remote,live,online=false,tm,stop=()=>{},invite,outgoing,partnerAt=0,active='',match,gameObj,peer
+ const send=v=>live?.send(v),other=()=>remote&&Date.now()-remote.time<12500?remote:null
+ const world=walk({q,dlg,s:()=>s,side:()=>side,remote:other,travel,atlas,read,reduced,send})
+ const level=()=>Math.min(100,1+Math.floor(s.xp/60)),rank=()=>q('.rank').textContent='Nv. '+level()+' · ♥ '+s.coins
+ function save(){s.at=Date.now();write('world12'+who,s);rank()}
+ function say(t){clearTimeout(tm);q('.toast').textContent=t;tm=setTimeout(()=>q('.toast').textContent='',2600)}
+ function award(t,n=30,k=6){s.xp+=n;s.coins+=k;save();tap();say(t+'  +'+n+' XP  ♥ +'+k)}
+ function dismiss(){world.reset();stop();stop=()=>{};active='';veil.hidden=true;paper.replaceChildren()}
+ function node(tag,text='',parent=paper,cl=''){const el=d.createElement(tag);el.textContent=text;el.className=cl;parent.append(el);return el}
+ const p=t=>node('p',t)
+ function btn(t,fn,parent=paper,on=false){const b=node('button',t,parent,on?'on':'');b.onclick=()=>fn();return b}
+ function list(items,cl=''){const grid=node('div','',paper,'grid12 '+cl);items.forEach(([t,f,on])=>btn(t,f,grid,on));return grid}
+ function board(n){const a=node('div','',paper,'board12');a.style.gridTemplateColumns='repeat('+n+',1fr)';return a}
+ function panel(t,label='Nuestro día 28'){
+ const changed=active!==t;dismiss();active=t;veil.hidden=false;const b=btn('✕',dismiss);b.className='cross';b.setAttribute('aria-label','Cerrar');node('small',label);node('h2',t);paper.scrollTop=0;b.focus({preventScroll:true})
+ if(changed&&!reduced)paper.animate([{opacity:.4,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:250})
+ }
+ function exit(fn){dlg.close();fn?.()}
+ const old=i=>exit(()=>open(i)),go=i=>exit(()=>window.routeGo(i)),film=()=>exit(()=>$('#startFilm').click())
+ veil.onclick=e=>{if(e.target===veil)dismiss()};dlg.oncancel=e=>{if(!veil.hidden){e.preventDefault();dismiss()}}
+ dlg.onclose=()=>{world.stop();dismiss();save();send({away:true})}
+ function resetGoals(){
+ const day=calendar().stamp,week=Math.floor((Date.parse(day)+259200000)/604800000)
+ if(s.day!==day){s.day=day;s.daily=s.wins;s.base=s.flowers;s.box=s.flow=false}
+ if(s.week!==week){s.week=week;s.weekly=s.wins;s.chest=false}
+ }
+ map.onclick=()=>{
+ dlg.showModal();world.start(calendar().night);resetGoals();rank()
+ if(invite&&Date.now()<invite.exp)social()
+ else if(!read('welcome12',false)){
+ panel('Bienvenidos a casa','01  /  Nuestra isla')
+ p('Camina con la palanca o con WASD. Toca una casa para visitarla. En el mapa puedes saltar a cualquier lugar.')
+ list([['Empezar el paseo',dismiss,true],['Ver el mapa',atlas],['Álbum',gallery],['Los dos',social]]);write('welcome12',true)
+ }else if(calendar().special)say(calendar().special)
+ }
+ function menu(){panel('Todo a mano');list([['Mapa',atlas],['Álbum',gallery],['Casita',house],['Juegos',games],['Música',music],['Los dos',social],['Misiones',quests],['Resumen',stats],['Ajustes',()=>old(5)],['Agregar foto',()=>old(4)],['Cielo',()=>old(2)],['Jardín',()=>old(0)],['Editar y compartir',()=>old(7)],['Logros',()=>exit(()=>hub(2))],['Calendario',()=>exit(()=>hub(3))],['Volver a la historia',()=>exit()]])}
+ function atlas(){panel('¿Dónde vamos?',s.visits.length+' / 12 lugares');list(places.map(o=>[(s.visits.includes(o.i)?'✓ ':'')+o.name,()=>travel(o.i)]));list([['Menú',menu],['Misiones',quests],['Mi personaje',closet]])}
+ function travel(i){
+ const o=places[i];world.pos.x=o.x;world.pos.y=o.y+25
+ world.refresh();if(!s.visits.includes(i)){s.visits.push(i);award(o.name,35,6)}
+ const unlock=(n,f)=>()=>level()>=n?f():say('Se abre en el nivel '+n)
+ const pages=[house,cinema,games,null,farm,null,null,null,null,null,null,closet]
+ if(pages[i])return pages[i]()
+ panel(o.name,['','','','04 de diciembre · El sur','','Una mesa para dos','A la orilla del mar','19 de noviembre','Una ficha para cada uno','Pide un deseo a las 22:28','El regalo de Navidad'][i])
+ list(({
+ 3:[['Las cinco postales',()=>slides([4,5,6,7,8])],['Puente rojo',()=>exit(()=>photo(7))],['Fogata',()=>game('fogata')],['Pescar',()=>game('pesca')],['Cabaña',unlock(25,()=>{panel('Cabaña del bosque');image(4);list([['Pescar',()=>game('pesca')],['Encender fuego',()=>game('fogata')]])})],['Viajar al sur',()=>go(7)]],
+ 5:[['Cocinar',()=>game('cocina')],['Pedir algo',()=>gesture('☕')],['Picnic',unlock(20,()=>slides([1,4,7,8]))]],
+ 6:[['Pescar',()=>game('pesca')],['Tesoro',()=>game('tesoro')],['Isla secreta',unlock(28,()=>secret(false))]],
+ 7:[['Volver a esa noche',()=>go(6)],['Radio',music],['Carrera',()=>game('carrera')]],
+ 8:[['Ping pong',()=>game('ping')],['Laberinto',()=>game('laberinto')],['Juegos clásicos',()=>old(3)]],
+ 9:[['Sentarse',()=>gesture('☕')],['Constelaciones',()=>old(2)],['Calendario',()=>exit(()=>hub(3))],['Aurora',unlock(50,()=>secret(true))]],
+ 10:[['Abrir el recuerdo',()=>go(13)],['Regalar',()=>gesture('🎁')],['Armar una foto',()=>game('puzzle')]]
+ })[i]);btn('Salir a caminar',dismiss)
+ }
+ function poses(){panel('Aquí contigo');list(['♥ Abrazo','♡ Beso','∞ De la mano','♪ Bailar','☕ Sentarse','🌷 Regalar flor','🎁 Regalo','✦ Saludar'].map(t=>[t,()=>gesture(t.split(' ')[0])]))}
+ function gesture(t){dismiss();world.gesture(t);if(t==='🌷')s.flowers++;if(['♥','♡'].includes(t))s.hearts++;save();send({emote:t});if(t==='☕'&&world.near()?.i===9&&!s.bench){s.bench=true;award('Banca secreta',60,28)}}
+ function secret(aurora){panel(aurora?'Aurora austral':'Isla del 28');const a=node('canvas','',paper,'screen12'),g=a.getContext('2d');let id
+ function paint(t){const grad=g.createLinearGradient(0,0,0,150);grad.addColorStop(0,aurora?'#142949':'#902e63');grad.addColorStop(.6,aurora?'#26ae99':'#ffab58');grad.addColorStop(1,'#173747');g.fillStyle=grad;g.fillRect(0,0,300,150);g.fillStyle='#ffe4aa';for(let i=0;i<80;i++)g.fillRect(i*37%300,i*i%84,1,1)
+ for(let j=0;j<55;j++){g.fillStyle=aurora?'#9fffab40':'#ffe79f59';g.fillRect(150+Math.sin(j*42+t/800)*j,90+j,12,1);if(aurora)g.fillRect(j*6,18+Math.sin(j*.18+t/800)*16,5,24)}
+ g.fillStyle='#13292e';g.beginPath();g.ellipse(150,148,80,28,0,0,7);g.fill();person(g,141,123,s.looks[0]);person(g,159,123,s.looks[1]);if(!reduced)id=requestAnimationFrame(paint)}
+ paint(0);stop=()=>cancelAnimationFrame(id);btn('Ver recuerdos',gallery)}
+ function house(k=-1){
+ panel('Nuestra casita','Toca o arrastra para decorar')
+ const h=s.home,icons=['📺','📻','🧊','🎮','🛋️','🛏️','💡','🖼️','🪴',read('pet10',null)?.icon||'🐾'],labels=['TV','Radio','Cocina','Consola','Sillón','Cama','Lámpara','Cuadro','Maceta','Mascota']
+ const grid=board(6);grid.style.cssText+=';padding:8px;background:'+['#906145','#40585e','#608551','#84495d'][h.floor]+';border-top:16px solid '+['#e0ab77','#a0d983','#e49598','#a4abdc'][h.wall];grid.style.filter=h.dim?'brightness(.62)':''
+ function change(){h.at=Date.now();save();send({home:h});house(k)}
+ function move(a,b){if(a<0||b<0||b>=30)return;const v=h.items.indexOf(b);if(v>=0)h.items[v]=h.items[a];h.items[a]=b;k=a;change()}
+ for(let j=0;j<30;j++){
+ const i=h.items.indexOf(j),b=btn(icons[i]||'',()=>i>=0?house(i):move(k,j),grid,i>=0&&i===k)
+ b.dataset.tile=j;b.setAttribute('aria-label',labels[i]||'Espacio '+(j+1));b.style.background='#ffffff15';b.style.transform='rotate('+(h.turns[i]||0)*90+'deg)'
+ if(i===7){b.textContent='';b.style.background='center/cover url("'+entries[h.frame].src+'")'}
+ if(i>=0){b.onpointerdown=e=>b.setPointerCapture(e.pointerId);b.onpointerup=e=>{const v=d.elementFromPoint(e.clientX,e.clientY)?.closest('[data-tile]');if(v&&v!==b)move(i,+v.dataset.tile)}}
+ }
+ if(k>=0){
+ const use=[film,music,()=>game('cocina'),games,()=>gesture('☕'),()=>gesture('☾'),()=>{h.dim=!h.dim;change()},()=>slides([h.frame]),farm,pet]
+ list([['Usar · '+labels[k],use[k],true],['Girar',()=>{h.turns[k]=((h.turns[k]||0)+1)%4;change()}],...(k===7?[['Otra foto',()=>{h.frame=(h.frame+1)%9;change()}]]:[])])
+ }else p('Selecciona un objeto para usarlo o toca un espacio vacío para moverlo.')
+ list([['Pared',()=>{h.wall=(h.wall+1)%4;change()}],['Piso',()=>{h.floor=(h.floor+1)%4;change()}],['Mascota',pet],['Casa clásica',()=>old(6)],['Huerto',farm],['Vestidor',closet]])
+ }
+ function pet(){
+ const a=read('pet10',null);panel(a?.name||'Nuestra mascota')
+ const set=v=>{write('pet10',v);window.shareItem10?.('pet',v);pet()}
+ if(!a){p('Elijan a quién adoptar.');list(['🐈','🐕','🐇'].map(icon=>[icon,()=>set({icon,love:1})]));return}
+ const icon=p(a.icon+(a.hat||'')+'  ·  '+a.love+' corazones'+(a.sleep?' · Durmiendo':''))
+ const name=node('input');name.maxLength=18;name.placeholder='Nombre';name.value=a.name||''
+ list([['Guardar nombre',()=>set({...a,name:name.value.trim()})],['Alimentar',()=>{set({...a,love:a.love+1,sleep:false});award('Ñam',6,1)}],[a.sleep?'Despertar':'Dormir',()=>set({...a,sleep:!a.sleep})],[a.stay?'Seguirme':'Quedarse',()=>set({...a,stay:!a.stay})],['Accesorio',()=>set({...a,hat:a.hat==='🎀'?'🎩':a.hat?'':'🎀'})],['Truco',()=>{if(level()<5)return say('Nivel 5');if(!reduced)icon.animate([{transform:'translateY(-12px)'},{transform:'rotate(5deg)'},{transform:'translateY(0)'}],{duration:720});say('¡Salto!')}],['Casa',house]])
+ }
+ function farm(){
+ panel('El huerto');p('Siembra, riega y vuelve a cosechar. Cada brote tarda un minuto.')
+ const f=s.farm,grid=board(3)
+ f.plots.forEach((v,i)=>btn(!v?'＋':v===1?'🌱':Date.now()<v?'🌿':'🌷',()=>{
+ if(i>=3&&level()<10)return say('Más tierra en el nivel 10')
+ if(v>Date.now())return say('Faltan '+Math.ceil((v-Date.now())/1000)+' s')
+ f.plots[i]=!v?1:v===1?Date.now()+60000:0;f.at=Date.now()
+ if(v>1){s.harvest++;award('Cosecha',32,8)}else say(v?'Regado':'Sembrado')
+ save();send({farm:f});farm()},grid))
+ btn('Árbol de los dos · '+s.harvest+'/5',()=>s.harvest>=5?gesture('🌳'):say('Cosecha cinco flores'))
+ const id=setTimeout(farm,5000);stop=()=>clearTimeout(id)
+ }
+ function closet(i=side){
+ panel('Vestidor','Taller · ♥ '+s.coins)
+ const look=s.looks[i],a=node('canvas','',paper,'portrait');a.width=100;a.height=50
+ const g=a.getContext('2d');person(g,35,45,s.looks[0]);person(g,65,45,s.looks[1])
+ if(!who)list(names.map((x,j)=>[x,()=>{side=j;closet(j)},j===i]))
+ const change=(k,v)=>{look[k]=v;save();closet(i)}
+ list(['#769457','#92c9b1','#24222b','#ca6a44','#95417c','#ffe899'].map((v,j)=>{const own=j<3||s.owned.includes(j);return [['Verde','Menta','Negro','Terracota','Ciruela','Dorado'][j]+(own?'':j===5&&level()<15?' · Nv. 15':' · ♥ 20'),()=>{
+ if(!own){if(j===5&&level()<15)return say('Nivel 15');if(s.coins<20)return say('Te faltan corazones');s.coins-=20;s.owned.push(j)}change(0,v)},look[0]===v]}))
+ const cycle=(k,a)=>change(k,a[(a.indexOf(look[k])+1)%a.length])
+ list([['Pelo',()=>cycle(1,['#211926','#694332','#b37649','#e1ba72'])],['Piel',()=>cycle(2,['#f4bd8d','#d89869','#995136','#784532'])],...['Lentes','Tiara','Mochila','Pelo largo'].map((x,j)=>[x,()=>change(j+3,!look[j+3]),look[j+3]])])
+ }
+ function gallery(filter='Todo'){
+ panel('Postales','Álbum privado')
+ const id=i=>entries[i].uuid||entries[i].id,trash=read('trash12',[]),hearts=read('favs12',[])
+ const items=entries.map((e,i)=>({e,i,day:['07-29','08-20','09-28','10-03'][i]||(i<9?'12-04':e.date.slice(5)),place:['Cine','Juegos','Septiembre','Cumpleaños'][i]||(i<9?'San Fabián':'Nuevas')}))
+ const filters=['Todo','Favoritos','Tal día como hoy',...new Set(items.map(a=>a.place)),...new Set(items.map(a=>'Mes '+a.day.slice(0,2))),'Papelera']
+ const select=node('select');select.setAttribute('aria-label','Filtrar recuerdos')
+ filters.forEach(t=>{node('option',t,select).selected=t===filter});select.onchange=()=>gallery(select.value)
+ const ids=items.filter(({i,e,day,place})=>filter==='Papelera'?trash.includes(id(i)):!trash.includes(id(i))&&(filter==='Todo'||filter===place||filter==='Mes '+day.slice(0,2)||filter==='Tal día como hoy'&&day===calendar().stamp.slice(5)||filter==='Favoritos'&&(hearts.includes(id(i))||e.id&&window.isMarked(e.id)))).map(a=>a.i)
+ list([['Presentación',()=>ids.length?slides(ids):say('Sin fotos')],['Añadir y respaldar',()=>old(4)],['Capítulos y videos',()=>exit(()=>{open(7);pair.viewer($('#area9'))})]])
+ if(!ids.length)p('No hay fotos para este filtro.')
+ const grid=node('div','',paper,'grid12 wall12')
+ for(const i of ids){
+ const e=entries[i],b=btn('',()=>{panel(e.title,e.date);image(i);const toggle=(k,a)=>{write(k,a.includes(id(i))?a.filter(v=>v!==id(i)):[...a,id(i)]);gallery(filter)}
+ list([['Ampliar',()=>exit(()=>photo(i))],['♥ Personal',()=>toggle('favs12',hearts),hearts.includes(id(i))],[filter==='Papelera'?'Restaurar':'Ocultar',()=>toggle('trash12',trash)],['Volver',()=>gallery(filter)]])
+ p('Ocultar solo afecta a estas postales en este dispositivo. Los originales se conservan.')},grid)
+ const img=node('img','',b);img.loading='lazy';img.src=e.src;img.alt=e.title;if(e.id===4)img.style.transform='rotate(-90deg)';node('span',e.title,b)
+ }
+ }
+ function image(i){const img=node('img','',paper,'photo12');img.src=entries[i].src;img.alt=entries[i].title;if(entries[i].id===4)img.style.transform='rotate(-90deg) scale(.76)';s.pics[i]=(s.pics[i]||0)+1;save();if(!reduced)img.animate([{opacity:0},{opacity:1}],{duration:750})}
+ function slides(ids,j=0,play=true){
+ const i=ids[j];panel(entries[i].title,entries[i].date);image(i)
+ const step=n=>slides(ids,(j+n+ids.length)%ids.length,play)
+ list([['‹ Anterior',()=>step(-1)],[play?'Pausar':'Continuar',()=>slides(ids,j,!play)],['Siguiente ›',()=>step(1)],['Álbum',gallery]])
+ if(play&&ids.length>1){const id=setTimeout(()=>step(1),5200);stop=()=>clearTimeout(id)}
+ }
+ function quests(){
+ resetGoals();const cal=calendar()
+ panel('Misiones','Nivel '+level()+' / 100  ·  ♥ '+s.coins)
+ const bar=node('progress');bar.max=60;bar.value=level()===100?60:s.xp%60
+ p(s.xp+' XP · '+(cal.special||'Un paseo por el pueblo'))
+ const claim=(k,desc,ready,n)=>[ (s[k]?'✓ ':ready?'Abrir · ':'')+desc,()=>{if(s[k]||!ready)return say(s[k]?'Ya lo abriste':'Sigue explorando');s[k]=true;award('Cofre',n,28);quests()}]
+ list([claim('box','Hoy · ganar una partida',s.wins>s.daily,60),claim('flow','Hoy · regalar una flor',s.flowers>s.base,30),claim('chest','Semana · cinco victorias',s.wins-s.weekly>=5,180),claim('world','Visitar los 12 lugares',s.visits.length===12,120)])
+ if(cal.special)list([claim('event'+cal.stamp,cal.special,true,80)])
+ if(peer?.mission?.date===cal.stamp)list([claim('quest'+peer.mission.id,peer.mission.title,peer.mission.kind?s.flowers>s.base:s.wins>s.daily,peer.mission.xp)])
+ p('5 · Truco de mascota  /  10 · Más huerto  /  15 · Dorado  /  20 · Picnic  /  25 · Cabaña  /  28 · Isla secreta  /  50 · Aurora')
+ list([['Arcade',games],['Gestos',poses],['Calendario',()=>exit(()=>hub(3))]])
+ }
+ function stats(){
+ panel('Nuestro año','Desde la versión 12')
+ const best=Object.entries(s.pics).sort((a,b)=>b[1]-a[1])[0]?.[0],top=s.music.indexOf(Math.max(...s.music))
+ for(const str of [s.visits.length+' lugares · '+s.wins+' partidas completadas',s.hearts+' corazones · '+s.flowers+' flores · '+s.harvest+' cosechas',Math.floor(s.seconds/60)+' minutos en la isla · '+Math.floor(s.duo/60)+' en pareja',best!=null&&entries[best]?'Postal más vista · '+entries[best].title:'',s.music[top]?'Más escuchada · '+sound.tracks[top].title:''])if(str)p(str)
+ list([['Resumen completo',()=>old(8)],['Misiones',quests]])
+ }
+ const player=$('#filmPlayer'),range=$('#filmSeek'),audio=$('#music')
+ let synced='',host=false
+ function cinema(){panel('Cine para dos');list([['Ver película',film],['Invitar al cine',()=>ask('cine')],['Película de fotos',()=>slides(entries.map((_,i)=>i))],['Música',music]])}
+ function music(){
+ const state=sound.snapshot();panel('Nuestra radio','Una pista a la vez')
+ list(sound.tracks.map((t,i)=>[t.title+(window.localTracks[t.key]?'':' · Falta importar'),async()=>{
+ if(!window.localTracks[t.key])return say('Usa el reproductor de la historia para importar la canción.')
+ if(i===state.i&&state.enabled)await sound.toggle();else await sound.select(i)
+ if(active==='Nuestra radio')music()},state.i===i&&state.enabled]))
+ list([['Escuchar juntos',()=>ask('radio')],['Reproductor',()=>exit(()=>$('#songs').click())]])
+ if(synced)btn('Dejar de sincronizar',()=>{end();music()})
+ }
+ function end(){if(synced)send({end:synced});synced='';host=false}
+ function sync(){
+ if(!synced||!host)return
+ const a=sound.snapshot()
+ send({sync:synced,video:player.open?+range.value:null,paused:player.classList.contains('film-paused'),song:a.i,enabled:a.enabled,time:audio.currentTime})
+ }
+ player.addEventListener('close',()=>{if(synced==='cine')end()})
+ for(const selector of ['#filmPlayPause','#filmNext','#filmPrev','#filmSeek'])$(selector).addEventListener(selector==='#filmSeek'?'change':'click',()=>setTimeout(sync,90))
+ function applySync(v){
+ if(v.sync==='cine'&&player.open&&Number.isFinite(v.video)){
+ if(Math.abs(+range.value-v.video)>1){range.value=String(v.video);range.dispatchEvent(new Event('input'))}
+ if(player.classList.contains('film-paused')!==v.paused)$('#filmPlayPause').click()
+ }
+ const track=sound.tracks[v.song],a=sound.snapshot()
+ if(!v.enabled){if(a.enabled)sound.toggle();return}
+ if(!track||!window.localTracks[track.key]){if(a.enabled)sound.toggle();if(dlg.open)say('Falta importar esta pista en tu dispositivo');return}
+ if(!a.enabled||a.i!==v.song)sound.select(v.song)
+ else if(Number.isFinite(audio.duration)&&Math.abs(audio.currentTime-v.time)>1.5)audio.currentTime=Math.max(0,Math.min(audio.duration,v.time))
+ }
+ function social(){
+ panel('Los dos',online?'Canal conectado':'Modo local')
+ if(!who){p('Conecta tu perfil para ver a tu pareja y enviar invitaciones. En un solo dispositivo pueden jugar por turnos.');btn('Conectar perfil',()=>old(7));return}
+ p(names[side]+' · '+(Date.now()-partnerAt<14000?names[1-side]+' en línea':'Esperando a '+names[1-side]))
+ if(invite&&Date.now()<invite.exp){
+ const v=invite;p('Invitación · '+v.type)
+ list([['Aceptar',()=>{invite=null;send({yes:v.id});join(v,false)},true],['Ahora no',()=>{invite=null;send({no:v.id});social()}]])
+ }
+ list([['Ir a su lado',()=>{if(!other())return say('Tu pareja aún no está en el mapa');world.pos.x=remote.x;world.pos.y=remote.y;dismiss()}],['Invitar al cine',()=>ask('cine')],['Escuchar juntos',()=>ask('radio')],['Gato en línea',()=>ask('gato')],['Puzzle en pareja',()=>ask('puzzle')],['Cocinar juntos',()=>ask('cocina')],['Perfil y fotos',()=>old(7)]])
+ if(synced)btn('Desconectar reproducción',()=>{end();social()})
+ if(who==='j')btn('Crear misión',()=>{panel('Misión de hoy');const b=node('select');for(const t of [28,60,100])node('option',t+' XP',b).value=t
+ list(['Gana una partida','Regala una flor'].map((title,kind)=>[title,()=>{s.mission={id:Date.now(),kind,title,xp:+b.value,date:calendar().stamp};save();say('Lista para sincronizar')}]))})
+ }
+ function ask(type){
+ if(!who)return social()
+ if(!online||Date.now()-partnerAt>14000)return say('Ambos deben estar conectados y con la página abierta')
+ outgoing={type,id:crypto.randomUUID(),exp:Date.now()+45000};send({invite:outgoing});say('Invitación enviada · 45 s')
+ }
+ function join(v,leader){
+ if(['cine','radio'].includes(v.type)){
+ synced=v.type;host=leader
+ if(synced==='cine')film();else music()
+ if(leader)setTimeout(sync,450)
+ }else game(v.type,v.id,leader)
+ }
+ function merge(a){
+ for(const k of ['home','farm'])if(a?.[k]?.at>s[k].at){s[k]=a[k];if(active==='Nuestra casita'&&k==='home')house();if(active==='El huerto'&&k==='farm')farm();save()}
+ }
+ function receive(v){
+ partnerAt=Date.now()
+ if(v.away)remote=null
+ if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look))remote={...v,time:Date.now()}
+ if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)
+ if(v.home||v.farm)merge(v)
+ if(v.invite&&['cine','radio','gato','puzzle','cocina'].includes(v.invite.type)){
+ invite=v.invite;q('.duo').textContent='Invitación'
+ if(dlg.open){if(active==='Los dos')social();say('Invitación · Abre «Los dos»')}
+ else {map.textContent='Invitación';setTimeout(()=>map.textContent='Mundo',45000)}
+ }
+ if(outgoing&&outgoing.exp>Date.now()&&v.yes===outgoing.id&&dlg.open){const a=outgoing;outgoing=null;join(a,true)}
+ if(outgoing&&v.no===outgoing.id){say('Quizás más tarde');outgoing=null}
+ if(v.sync&&v.sync===synced&&!host)applySync(v)
+ if(v.end&&v.end===synced)synced=''
+ if(v.match&&v.match===match)gameObj?.receive(v)
+ }
+ window.save12=()=>s
+ window.restore12=a=>{if(a?.at>s.at){s={...fresh(),...a};resetGoals();save()}}
+ window.peer12=a=>{if(!a)return;peer={...a};merge(a);if(peer.mission?.date!==calendar().stamp||who!=='c')peer.mission=null}
+ window.link12=async()=>{
+ who=pair.role();side=who==='j'?0:1
+ s=read('world12'+who,null)||{...structuredClone(s),at:0};resetGoals();rank()
+ try{live=await connect(pair,receive,ok=>{online=ok;if(ok)send({present:true});else remote=null})}catch{online=false}
+ }
+ function games(){panel('Arcade');p('Jueguen en esta pantalla o inviten desde «Los dos».');list([
+ ...Object.entries({gato:'Gato',puzzle:'Puzzle',cocina:'Cocina',laberinto:'Laberinto',tesoro:'Tesoro',pesca:'Pesca',carrera:'Carrera',ping:'Ping pong',fogata:'Fogata'}).map(([k,t])=>[t,()=>game(k)]),['11 clásicos',()=>old(3)],['Los dos',social]])}
+ function game(type,id=null,leader=true){
+ panel('Arcade',id?'En línea':'En este dispositivo');match=id
+ gameObj=arcade({type,id,leader,names:leader===!side?names:[...names].reverse(),node,p,btn,board,paper,list,entries,send:v=>send({...v,match:id}),won:()=>{s.wins++;award('Partida completada',40,8)},back:games})
+ stop=()=>{gameObj?.close();gameObj=null;match=null}
+ }
+ setInterval(()=>{
+ if(d.hidden)return
+ const a=sound.snapshot();if(a.enabled&&!audio.paused)s.music[a.i]+=5
+ if(dlg.open){s.seconds+=5;if(Date.now()-partnerAt<14000)s.duo+=5}
+ if(dlg.open||a.enabled)save()
+ if(online){send({present:true});sync()}
+ q('.duo').textContent=invite&&invite.exp>Date.now()?'Invitación':Date.now()-partnerAt<14000?'● Los dos':'Los dos'
+ },5000)
+ for(const [k,fn] of Object.entries({pose:poses,atlas,leave:()=>exit(),menu,rank:quests,duo:social}))q('.'+k).onclick=()=>fn()
+ resetGoals();rank();if(pair.role())window.link12()
+}

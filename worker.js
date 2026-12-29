@@ -1,5 +1,5 @@
-const version='dia28-10-0', root=self.registration.scope;
-const files=['./','index.html','unlock.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
+const version='dia28-12-0', root=self.registration.scope;
+const files=['./','index.html','unlock.js','town.css','town.js','world.js','live.js','games.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version);
  await c.addAll(files.filter(x=>!x.endsWith('.bin')).map(u=>new Request(u,{cache:'reload'})));

@@ -1,0 +1,41 @@
+#town12{position:fixed;inset:0;margin:auto;width:100%;max-width:none;height:100%;max-height:none;background:#123330;color:#f4f4df;border:none;padding:0;border-radius:0;overflow:hidden;font:15px/1.45 system-ui;box-sizing:border-box;overscroll-behavior:contain}
+#town12 *{box-sizing:border-box}
+#town12 button,#town12 input,#town12 select{font:600 14px/1.25 system-ui;letter-spacing:normal;text-transform:none;color:inherit;border-radius:15px;border:1px solid #dfedc335;background:#24473e;min-height:44px;padding:11px 14px;cursor:pointer;width:auto;max-width:100%;height:auto;touch-action:manipulation}
+#town12 button:hover,#town12 button:focus-visible,#town12 button.on{color:#112e26;background:#c5f3bf}
+#town12 button:active{transform:scale(.97)}
+#town12 .terrain{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#town12 .rail{position:absolute;left:0;right:0;padding:12px;display:flex;gap:6px;align-items:center;pointer-events:none}
+#town12 .rail>*{pointer-events:auto;background:#0c281ff2;box-shadow:0 5px 18px #18211240}
+#town12 .top12{top:env(safe-area-inset-top)}
+#town12 .bottom12{bottom:env(safe-area-inset-bottom);justify-content:center}
+#town12 .near{background:#fff2cf;color:#342525}
+#town12 .rank{margin-right:auto;color:#fff2cf}
+#town12 .stick{position:absolute;left:22px;bottom:calc(80px + env(safe-area-inset-bottom));width:100px;height:100px;border:2px solid #fff9;border-radius:50%;background:#0f322d5e;touch-action:none;display:grid;place-items:center}
+#town12 .stick b{background:#ffffe7dd;width:46px;height:46px;border-radius:50%;box-shadow:0 4px 12px #13282055}
+#town12 .veil{position:absolute;inset:0;background:#021c1c7a;display:grid;place-items:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#town12 .veil[hidden]{display:none}
+#town12 .paper{width:min(100%,580px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:20px;border-radius:25px;background:linear-gradient(150deg,#214539,#0e2625);border:1px solid #d4faab44;box-shadow:0 18px 65px #02141088;overflow-wrap:anywhere}
+#town12 h2{font:italic 34px/1.1 Georgia,serif;margin:4px 0 15px;letter-spacing:-1px;color:#fff2cf;text-transform:none}
+#town12 .paper p{margin:10px 0 16px;color:#cee3d6;font:15px/1.5 system-ui}
+#town12 small{letter-spacing:.14em;color:#c5f3bf;font:700 11px/1.6 system-ui;text-transform:uppercase}
+#town12 .cross{float:right;margin-left:8px}
+#town12 .grid12{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(134px,44%),1fr));gap:8px;margin:10px 0}
+#town12 .grid12 button{padding:13px 8px;overflow-wrap:anywhere}
+#town12 .toast{position:absolute;pointer-events:none;top:calc(75px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);border-radius:18px;padding:11px 16px;background:#fff2cf;color:#293e30;font-weight:650;text-align:center;width:max-content;max-width:92%}
+#town12 .toast:empty{display:none}
+#town12 .photo12{width:100%;height:min(36dvh,300px);object-fit:contain;display:block;background:#112621;border-radius:10px}
+#town12 .wall12 button{padding:5px;background:#fff5da;color:#382d22;border-radius:4px;font:italic 15px Georgia}
+#town12 .wall12 img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:7px}
+#town12 .board12{display:grid;gap:4px;margin:12px auto;max-width:360px}
+#town12 .board12 button{aspect-ratio:1;padding:0;font-size:clamp(18px,5vw,30px);border-radius:5px;min-height:0;width:100%;touch-action:none}
+#town12 .board12 .on{outline:3px solid #fff5a5}
+#town12 .screen12{width:100%;aspect-ratio:2;display:block;background:#0a2020;touch-action:none;border-radius:15px}
+#town12 .portrait{image-rendering:pixelated;width:100%;height:120px;object-fit:contain;background:#122f2a;border-radius:14px}
+#town12 progress{width:100%;accent-color:#baf5be}
+@media(max-width:520px){#town12 .rail button{font-size:13px;padding:10px 9px}#town12 .rail{gap:4px;padding:9px 7px}#town12 .paper{padding:15px}}
+@media(max-height:460px){#town12 .stick{bottom:16px;width:76px;height:76px}#town12 .bottom12{justify-content:flex-end}}
+#town12[open]{display:block}
+#town12 .rail button{white-space:nowrap}
+#town12 .terrain,#town12 .stick,#town12 .board12{user-select:none;-webkit-user-select:none}
+#town12 .board12 button{display:grid;place-items:center;line-height:1}
+@media(max-width:360px){#town12 .rail button{font-size:12px;padding:9px 6px}}

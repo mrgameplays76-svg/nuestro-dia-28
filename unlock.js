@@ -20,7 +20,7 @@ async function unlock(value){
  window.assetUrl=s=>urls[s]||s;window.localTracks={};
  history.replaceState(null,'',location.pathname+location.search);
  const d=new DOMParser().parseFromString(p.html,'text/html');
- d.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
+ d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
  for(const t of d.querySelectorAll('style[data-file]')){t.textContent=p.css[t.dataset.file].replace(/assets\/[a-zA-Z0-9_.-]+/g,s=>urls[s]||s)}
  document.open();document.write('<!doctype html>'+d.documentElement.outerHTML);document.close();
  prepare(p);
@@ -368,7 +368,7 @@ function calendar9(date=new Date()){
  const {year:y,month:m,day:d,hour:h}=parts;
  const months=Math.max(0,(y-2026)*12+m-7-(d<28?1:0));
  const [his,hers]=window.dates9;
- const special=({'2-14':'San Valentín',[his]:'Cumpleaños de '+window.names9[0],'7-28':y>2026?'Nuestro aniversario':'Nuestro comienzo',[hers]:'Cumpleaños de '+window.names9[1],'12-25':'Navidad juntos'})[m+'-'+d]||(d===28?'Una flor más':'');
+ const special=({'1-1':'Año nuevo','10-31':'Noche de disfraces','12-4':'San Fabián','2-14':'San Valentín',[his]:'Cumpleaños de '+window.names9[0],'7-28':y>2026?'Nuestro aniversario':'Nuestro comienzo',[hers]:'Cumpleaños de '+window.names9[1],'12-25':'Navidad juntos'})[m+'-'+d]||(d===28?'Una flor más':'');
  return {months,special,night:h>=20||h<7,stamp:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,kind:[his,hers].includes(m+'-'+d)?'birthday':m+'-'+d}
 }
 async function vault9(key){
@@ -512,6 +512,7 @@ function world9({key,ids,src,shots,seen,badges,complete,hub,scene,reduced,sound}
  }
  clear=()=>{};note.addEventListener('close',()=>{page=-1;clear()});
  map.textContent='Mundo';map.onclick=()=>open();
+ import('./town.js').then(m=>m.start({read,write,map,pair:ten.pair,sound,open,hub,entries,calendar:calendar9,reduced,tap,photo:i=>{index=i;open(1)}})).catch(()=>{map.textContent='Jardín'});
  function garden(el){
  let bed=0; const draw=()=>{
  if(!el.isConnected)return;
@@ -714,7 +715,7 @@ function pair10({key,read,write,seen,entries,shots,scene,notify,render}){
  const get=async id=>crypt(id,await rpc(id),false);
  const names=()=>window.names9[role==='j'?1:0];
  function label(msg){status=msg;const el=document.querySelector('#connection10');if(el)el.textContent=msg}
- const state=()=>({seen:[...seen],favorites:window.favorites10?.()||[],games:read('games',[]),where:scene(),heart:hearts});
+ const state=()=>({seen:[...seen],favorites:window.favorites10?.()||[],games:read('games',[]),where:scene(),heart:hearts,town:window.save12?.()});
  async function poll(){
  if(!role||busy||document.hidden)return;
  busy=true;
@@ -722,12 +723,12 @@ function pair10({key,read,write,seen,entries,shots,scene,notify,render}){
  const {list,now}=await rpc(),other=role==='j'?'c':'j';
  if(!loaded&&list[role]){
  const past=await get(role);
- past.seen.forEach(n=>seen.add(n));window.merge10(past.favorites);write('games',[...new Set([...past.games,...read('games',[])])]);hearts=past.heart||0;
+ window.restore12?.(past.town);past.seen.forEach(n=>seen.add(n));window.merge10(past.favorites);write('games',[...new Set([...past.games,...read('games',[])])]);hearts=past.heart||0;
  try{localStorage.setItem('journey-v8',JSON.stringify([...seen]))}catch{}
  window.visit8(scene());
  }
  if(list[other]&&list[other]!==stamps[other]){
- peer=await get(other);stamps[other]=list[other];
+ peer=await get(other);window.peer12?.(peer.town);stamps[other]=list[other];
  if(loaded&&peer.heart&&lastHeart!==peer.heart)notify('♥  '+names()+' te mandó un corazón');
  lastHeart=peer.heart
  }
@@ -747,7 +748,7 @@ function pair10({key,read,write,seen,entries,shots,scene,notify,render}){
  async function connect(auth,want){
  if(role)return;
  label('Conectando…');
- try{const who=await rpc('who',null,auth);if(who!==want)throw Error();role=who;ticket=auth;await poll()}catch{label('Revisa la llave y la conexión.')}
+ try{const who=await rpc('who',null,auth);if(who!==want)throw Error();role=who;ticket=auth;window.link12?.();await poll()}catch{label('Revisa la llave y la conexión.')}
  }
  function panel(el){
  el.innerHTML=`<h2>Los dos</h2><p id="connection10" role="status"></p><div class="row9"></div><p class="info10"></p>`;
@@ -771,11 +772,11 @@ function pair10({key,read,write,seen,entries,shots,scene,notify,render}){
  if(model.length)add('Capítulos guardados',()=>viewer(el))
  }
  }
- async function viewer(el,i=0){
- if(!model.length){el.innerHTML='<p>Todavía no hay capítulos compartidos. Conéctate para actualizar.</p>';return}
- const m=model[i];el.innerHTML='<h2></h2><p></p><div class="media10"></div><div class="row9"><button class="pill">‹</button><small></small><button class="pill">›</button></div>';
- el.querySelector('h2').textContent=m.title;el.querySelector('p').textContent=m.text;el.querySelector('small').textContent=`${i+1} / ${model.length}`;
- const [left,right]=el.querySelectorAll('button');left.onclick=()=>viewer(el,(i+model.length-1)%model.length);right.onclick=()=>viewer(el,(i+1)%model.length);
+ async function viewer(el,i=0){const visible=model.filter(x=>!x.release||x.release<=calendar9().stamp);
+ if(!visible.length){el.innerHTML='<p>Todavía no hay capítulos compartidos. Conéctate para actualizar.</p>';return}
+ const m=visible[i];el.innerHTML='<h2></h2><p></p><div class="media10"></div><div class="row9"><button class="pill">‹</button><small></small><button class="pill">›</button></div>';
+ el.querySelector('h2').textContent=m.title;el.querySelector('p').textContent=m.text;el.querySelector('small').textContent=`${i+1} / ${visible.length}`;
+ const [left,right]=el.querySelectorAll('button');left.onclick=()=>viewer(el,(i+visible.length-1)%visible.length);right.onclick=()=>viewer(el,(i+1)%visible.length);
  const area=el.querySelector('.media10');
  if(m.media){area.textContent='Cargando…';try{const file=await get(m.media);show(area,new Blob([decode(file.data)],{type:file.video?'video/mp4':'image/jpeg'}),file.video)}catch{area.textContent='Archivo no disponible.'}}
  else if(m.pic!=null){let img=new Image();img.src=entries[m.pic].src;area.append(img)}
@@ -786,17 +787,17 @@ function pair10({key,read,write,seen,entries,shots,scene,notify,render}){
  }
  function editor(el){
  let draft=structuredClone(model),selected=-1,files=new Map();
- el.innerHTML=`<h2>Capítulos</h2><div id="list10"></div><form id="edit10"><input required placeholder="Título" maxlength="60"><textarea required maxlength="500" placeholder="Texto del recuerdo"></textarea><input type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><small>Foto o MP4 sin música, hasta 10 MB</small><button class="pill">Vista previa</button></form><div id="prev10" class="media10"></div><div class="row9"><button class="pill" disabled>Guardar borrador</button><button class="pill">Publicar colección</button></div><p role="status"></p>`;
- const form=el.querySelector('form'),[title,txt,file]=form.elements,prev=el.querySelector('#prev10'),msg=el.querySelector('[role=status]'),[save,publish]=el.querySelectorAll('.row9 button');
+ el.innerHTML=`<h2>Capítulos</h2><div id="list10"></div><form id="edit10"><input required placeholder="Título" maxlength="60"><textarea required maxlength="500" placeholder="Texto del recuerdo"></textarea><input type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><label>Mostrar desde <input type="date"></label><small>Foto o MP4 sin música, hasta 10 MB</small><button class="pill">Vista previa</button></form><div id="prev10" class="media10"></div><div class="row9"><button class="pill" disabled>Guardar borrador</button><button class="pill">Publicar colección</button></div><p role="status"></p>`;
+ const form=el.querySelector('form'),[title,txt,file,release]=form.elements,prev=el.querySelector('#prev10'),msg=el.querySelector('[role=status]'),[save,publish]=el.querySelectorAll('.row9 button');
  function list(){
  const parent=el.querySelector('#list10');parent.replaceChildren();
- draft.forEach((m,i)=>{const row=document.createElement('div');row.className='row9';for(const [name,action] of [[m.title,()=>{selected=i;title.value=m.title;txt.value=m.text;file.value='';save.disabled=true;prev.replaceChildren()}],['↑',()=>move(i,-1)],['↓',()=>move(i,1)]]){const b=document.createElement('button');b.className='pill';b.textContent=name;b.onclick=action;row.append(b)}parent.append(row)})
+ draft.forEach((m,i)=>{const row=document.createElement('div');row.className='row9';for(const [name,action] of [[m.title,()=>{selected=i;release.value=m.release||"";title.value=m.title;txt.value=m.text;file.value='';save.disabled=true;prev.replaceChildren()}],['↑',()=>move(i,-1)],['↓',()=>move(i,1)]]){const b=document.createElement('button');b.className='pill';b.textContent=name;b.onclick=action;row.append(b)}parent.append(row)})
  }
  function move(i,n){if(!draft[i+n])return;[draft[i],draft[i+n]]=[draft[i+n],draft[i]];selected=-1;form.reset();save.disabled=true;list()}
  form.oninput=()=>save.disabled=true;
  form.onsubmit=e=>{e.preventDefault();const f=file.files[0];if(f&&(f.size>10485760||!['image/jpeg','image/png','image/webp','video/mp4'].includes(f.type))){msg.textContent='Revisa el formato y el tamaño.';return}
  prev.replaceChildren();if(f)show(prev,f,f.type==='video/mp4');const p=document.createElement('p');p.textContent=title.value+' · '+txt.value;prev.append(p);save.disabled=false};
- save.onclick=()=>{const m={...draft[selected],title:title.value,text:txt.value},f=file.files[0];if(f){m.media='v-'+crypto.randomUUID();files.set(m.media,f)}if(selected<0)draft.push(m);else draft[selected]=m;selected=-1;form.reset();prev.replaceChildren();save.disabled=true;list();msg.textContent='Borrador listo para publicar.'};
+ save.onclick=()=>{const m={...draft[selected],release:release.value,title:title.value,text:txt.value},f=file.files[0];if(f){m.media='v-'+crypto.randomUUID();files.set(m.media,f)}if(selected<0)draft.push(m);else draft[selected]=m;selected=-1;form.reset();prev.replaceChildren();save.disabled=true;list();msg.textContent='Borrador listo para publicar.'};
  publish.onclick=async()=>{if(!draft.length||title.value||txt.value){msg.textContent='Primero guarda el borrador.';return}publish.disabled=true;
  try{for(const [id,f] of files)await put(id,{video:f.type==='video/mp4',data:base9(await f.arrayBuffer())});await put('edit',draft);model=structuredClone(draft);files.clear();render(model);msg.textContent='Colección compartida.'}catch{msg.textContent='No se pudo publicar. Conserva este borrador abierto.'}finally{publish.disabled=false}};
  const backup=document.createElement('button');backup.className='pill';backup.textContent='Exportar colección cifrada';el.append(backup);
@@ -813,7 +814,7 @@ function pair10({key,read,write,seen,entries,shots,scene,notify,render}){
  }
  window.connected10=()=>!!role;window.sharePhoto10=async row=>{if(!role)return false;await put(role+'-'+row.id,[row.id,base9(row.iv),base9(row.body)]);return true};
  window.shareItem10=(k,v)=>{if(role)put(k,v).catch(()=>label('No se guardó en la nube.'))};
- return {panel,viewer,connected:()=>!!role}
+ return {panel,viewer,connected:()=>!!role,role:()=>role,api,pub,seal:v=>crypt('live12',v,true),unseal:v=>crypt('live12',v,false),channel:async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('town12/'+await guest())))).map(b=>b.toString(16).padStart(2,'0')).join('')}
 }
 function play10({el,entries,read,write,back,notify}){
  const games=['¿Nos conocemos?','Tres diferencias','Cruzar juntos','Atrapa corazones','Plantar juntos','Ruleta de citas'];
