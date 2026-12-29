@@ -98,8 +98,11 @@ function prepare(p){
  const selection=music.slice(begin,end).replaceAll('window.localTracks','sources')
  .replace('select(next){','select(next,extra=null){const sources=extra?{[tracks[next].key]:extra.url}:window.localTracks;')
  .replace('i=next;enabled=', 'external=extra;i=next;enabled=')
+ .replace('audio.load()','audio.load();if(extra?.offset>0)audio.currentTime=extra.offset')
+ .replaceAll('fade(volume,','fade(volume*(external?.trim??1),')
  code['story-sound.js']=(music.slice(0,begin)+'let external=null;'+selection+music.slice(end))
  .replace('...tracks[i],i,','...tracks[i],...(external?{title:external.title,artist:"Mi biblioteca",extraId:external.id}:{}),i,')
+ .replace('if(enabled)level(volume);','if(enabled)level(volume*(external?.trim??1));')
  .replace('if(!enabled)return select(i);','if(!enabled)return select(i,external);')
  }
  

@@ -78,7 +78,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  window.power3=()=>power()
  const toggle=btn(mini,'▶',()=>power());toggle.setAttribute('aria-label','Reproducir o pausar radio')
  const tune=btn(mini,'Radio 28 FM',()=>openRadio())
- const next=btn(mini,'▶▶',()=>advance());next.setAttribute('aria-label','Siguiente canción')
+ const next=btn(mini,'▶▶',()=>{if(!skipCue(1))advance()});next.setAttribute('aria-label','Siguiente canción')
  const topBack=btn(op,'‹ Nuestro hogar',showRoom,'toCabin28')
  function classic(){room.hidden=true;op.classList.remove('atHome28');musicMode(false)}
  home.textContent='⌂ Hogar';home.setAttribute('aria-label','Volver al hogar')
@@ -94,6 +94,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const freqs=[['28.0','Nuestra historia',[0,1,2]],['88.5','Vice Nights',[2,0]],['92.3','Los Santos',[]],['96.7','Pixel Love',[0,1]],['101.5','Habitación Verde',[1,2]],['104.8','Carretera al Sur',[2,1,0]],['107.1','Santiago Nights'],['108.0','Corazón 28'],['MIX','Mezcla 28']]
  const headers=['Privada','Synthpop','Hip hop','Electropop','Lo-fi','Country rock','Urbana','Romántica','Todas']
  const discs=['#c6ecac','#fc9aca','#ffb56d','#cba5ff','#a4efbd','#e1c497','#62deeb','#ff998f','#f5df8e']
+ freqs.push(['J+C','Mis canciones'],['DJ','Sesión 01']);headers.push('Solo ustedes','Sin cortes');discs.push('#ffbf94','#eddf9c')
  const originals=[
  ['a0',1,'Luces del puerto'],['a1',2,'Vuelta a la manzana'],['a2',3,'Un crédito más'],
  ['b0',4,'Lluvia en la ventana'],['b1',5,'Camino de ripio'],['b2',6,'Último tren a Nos'],
@@ -104,14 +105,14 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const dead=new Set()
  const built=sound.tracks.map((t,i)=>({id:t.key,title:t.title,artist:t.artist,mood:i}))
  const extras=new Map(),cache=new Map(),sessions=new Map()
- let station=Math.max(0,Math.min(8,+read('dial3',8)||0)),bag=read('bag28',[]),favorites=read('stars28',[]),history=read('played28',[]),queue=read('queue28',[]),chosen=read('lastFM',''),mode='songs',auto=false,seq=0,loading=true,store=null,live='',voted=false,votePeer=false,invite=0,inviting=0,remoteAt=0,notice='',lastSong='',anim=0
+ let station=Math.max(0,Math.min(10,+read('dial3',8)||0)),bag=read('bag28',[]),favorites=read('stars28',[]),history=read('played28',[]),queue=read('queue28',[]),chosen=read('lastFM',''),mode='songs',auto=false,seq=0,loading=true,store=null,live='',voted=false,votePeer=false,invite=0,inviting=0,remoteAt=0,notice='',lastSong='',anim=0
  const find=id=>built.find(t=>t.id===id)||extras.get(id)||originals.find(t=>t.id===id)
  const available=id=>!dead.has(id)&&!!(find(id)?.url||extras.has(id)||window.localTracks[id])
  const library=()=>[...built,...extras.values(),...originals]
- const pool=()=>library().filter(t=>available(t.id)&&(station===8?!!t.url:(t.station??0)===station)).map(t=>t.id)
+ const pool=()=>station>=9?poolFor(station).filter(available):library().filter(t=>available(t.id)&&(station===8?!!t.url:(t.station??0)===station)).map(t=>t.id)
  const current=()=>{const a=sound.snapshot();return a.extraId||a.key}
  const dialog=el('dialog',d.body);dialog.id='fm28';dialog.setAttribute('aria-label','Radio 28 FM')
- dialog.innerHTML='<div class="fmTop"><strong>Radio 28 <i>FM</i></strong><button class="fmClose" aria-label="Cerrar radio">✕</button></div><div class="receiver"><div class="grille"></div><div class="lcd"><div class="signal"></div><div class="tuning"></div><b></b><small></small><div class="eq"></div></div><div class="grille"></div></div><div class="dial28"></div><div class="keys28"></div><div class="vol28"><label>Volumen <input aria-label="Volumen" type="range" min="0" max="100"></label><span></span></div><div class="info28" role="status"></div><div class="fmTabs"></div><div class="library28"></div><div class="imports28"></div>'
+ dialog.innerHTML='<div class="fmTop"><strong>Radio 28 <i>FM</i></strong><button class="fmClose" aria-label="Cerrar radio">✕</button></div><div class="night28"></div><div class="receiver"><div class="grille"></div><div class="lcd"><div class="signal"></div><div class="tuning"></div><b></b><small></small><div class="eq"></div></div><div class="grille"></div></div><div class="seekDJ"></div><details class="stationsDJ"><summary>Frecuencias · Radio 28</summary><div class="dial28"></div></details><div class="keys28"></div><div class="vol28"><label>Volumen <input aria-label="Volumen" type="range" min="0" max="100"></label><span></span></div><div class="info28" role="status"></div><div class="fmTabs"></div><div class="library28"></div><div class="imports28"></div>'
  const q=s=>dialog.querySelector(s),signal=q('.signal'),info=q('.info28'),collection=q('.library28'),eq=q('.eq'),vol=q('input')
  const say=t=>{notice=t;info.textContent=t}
  const msg=t=>{say(t);if(!dialog.open&&op.open)hint.textContent=t;else if(!dialog.open&&$('#town12')?.open&&invite>Date.now())$('#town12 .duo').textContent='♥ Radio'}
@@ -124,7 +125,116 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }
  function animate(){if(!anim&&dialog.open&&!reduced&&!audio.paused)anim=requestAnimationFrame(meter)}
  q('.fmClose').onclick=()=>dialog.close()
- const dials=freqs.map(([n,t],i)=>{const b=btn(q('.dial28'),n,()=>selectStation(i));el('small',b,t);b.title=t;b.setAttribute('aria-label',n+' FM · '+t);return b})
+ const dials=freqs.slice(0,9).map(([n,t],i)=>{const b=btn(q('.dial28'),n,()=>selectStation(i));el('small',b,t);b.title=t;b.setAttribute('aria-label',n+' FM · '+t);return b})
+  const clockDJ=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
+ const pane=q('.night28'),labelDJ=el('small',pane,'RADIO 28   /   CLUB PRIVADO'),djBtns=el('div',pane,'','buttonsDJ')
+ const chooseDJ=el('input',dialog);chooseDJ.type='file';chooseDJ.accept='.zip,.dia28,application/zip,application/octet-stream';chooseDJ.hidden=true
+ const askDJ=()=>{chooseDJ.value='';chooseDJ.click()}
+ const djButton=btn(djBtns,'▶ Sesión DJ',()=>startDJ()),ownButton=btn(djBtns,'Mis canciones',()=>{if(!poolFor(9).length)return askDJ();selectStation(9)}),install=btn(djBtns,'Cargar ZIP',askDJ)
+ const seekRow=q('.seekDJ'),elapsed=el('span',seekRow,'0:00'),seek=el('input',seekRow),duration=el('span',seekRow,'0:00')
+ seek.type='range';seek.step='0.1';seek.min='0';seek.value='0';seek.setAttribute('aria-label','Posición de la canción')
+ const colors=['#fbd87d','#5ee8dd','#ffa76e','#cfb8ff','#fab2d8','#bad998','#ffa291','#ffbb6c','#7dd4ff']
+ let djBusy=false,lastCue='',scrub=false
+ const session=()=>[...extras.values()].find(t=>t.cues)
+ const poolFor=n=>[...extras.values()].filter(t=>n===10?t.cues:t.disc!=null&&!t.cues).map(t=>t.id)
+ function startDJ(pos){
+ const t=session()
+ if(!t)return askDJ()
+ if(live==='guest')return say('Solo el DJ puede cambiar la sesión.')
+ station=10;mode='songs';persist()
+ if(current()===t.id&&sound.snapshot().enabled){
+ if(pos!=null)jump(pos)
+ else power()
+ }else{
+ const saved=read('positionFM',null)
+ const at=pos??(current()===t.id?audio.currentTime:saved?.id===t.id?saved.time:0)
+ if(pos!=null&&current()===t.id)audio.currentTime=pos
+ play(t.id,false,at)
+ }
+ render()
+ }
+ function jump(t){
+ if(live==='guest')return say('Solo el DJ controla el tiempo.')
+ if(!Number.isFinite(audio.duration))return
+ audio.currentTime=Math.min(audio.duration-.02,Math.max(0,t));position();syncDJ();broadcast()
+ }
+ function skipCue(dir){
+ const t=find(current())
+ if(!t?.cues||station!==10||live==='guest')return false
+ const i=t.cues.filter(c=>c.at<=audio.currentTime+.05).length-1
+ const j=(i+dir+t.cues.length)%t.cues.length
+ jump(t.cues[j].at);return true
+ }
+ seek.oninput=()=>{scrub=true;elapsed.textContent=clockDJ(+seek.value)}
+ seek.onchange=()=>{scrub=false;jump(+seek.value)}
+ seek.onpointercancel=()=>{scrub=false}
+ function syncDJ(force=false){
+ const s=sound.snapshot(),t=find(current()),now=audio.currentTime||0,len=Number.isFinite(audio.duration)?audio.duration:0
+ if(dialog.open&&!scrub){seek.max=len;seek.value=now;elapsed.textContent=clockDJ(now);duration.textContent=clockDJ(len);seek.disabled=!len||live==='guest'}
+ if(!t?.cues){lastCue='';return}
+ const cue=t.cues.filter(c=>c.at<=now).pop()||t.cues[0]
+ const cross=t.cues.find(c=>c.start<=now&&c.end>now)
+ const state=cue.i+':'+!!cross+':'+s.enabled
+ if(!force&&lastCue===state)return
+ lastCue=state
+ dialog.style.setProperty('--dial',colors[cue.i])
+ q('.lcd b').textContent=cue.title
+ q('.lcd small').textContent=cue.artist
+ q('.tuning').textContent=cross?'EN MEZCLA  ·  '+cross.title:'SESIÓN 01  /  '+cue.bpm+' BPM'
+ if(s.enabled){tune.textContent=cue.title;float.textContent='♫  '+cue.title}
+ if(dialog.open&&station===10&&mode==='songs')collection.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',t.cues[i]===cue))
+ }
+ function chapters(){
+ const t=session();if(!t)return
+ t.cues.forEach((c,i)=>{
+ const b=btn(collection,'',()=>startDJ(c.at),'chapter28')
+ el('small',b,clockDJ(c.at));const name=el('span',b,c.title);el('small',name,c.artist)
+ el('small',b,c.bpm+' BPM');b.style.setProperty('--tint',colors[c.i])
+ })
+ syncDJ(true)
+ }
+ audio.addEventListener('timeupdate',()=>syncDJ())
+ audio.addEventListener('loadedmetadata',()=>syncDJ(true))
+ async function importDJ(f){
+ if(!f||djBusy||loading)return
+ djBusy=true;install.disabled=true
+ try{
+ if(f.size>180000000)throw Error()
+ const readPart=async(a,n)=>new Uint8Array(await f.slice(a,a+n).arrayBuffer())
+ const dec=new TextDecoder(),head=await readPart(0,40),view=new DataView(head.buffer)
+ let p=0
+ if(view.getUint32(0,true)===0x04034b50){
+ if(view.getUint16(8,true)!==0)throw Error()
+ p=30+view.getUint16(26,true)+view.getUint16(28,true)
+ }
+ if(dec.decode(await readPart(p,6))!=='FM28S1')throw Error()
+ p+=6
+ const rows=[],items=[]
+ for(let i=0;i<10;i++){
+ say('Verificando el paquete privado · '+(i+1)+' / 10')
+ const h=await readPart(p,72),v=new DataView(h.buffer),id=dec.decode(h.slice(0,64)),a=v.getUint32(64,true),b=v.getUint32(68,true)
+ p+=72
+ if(!/^[0-9a-f]{64}$/.test(id)||a>50000||b>80000000||p+a+b>f.size)throw Error()
+ const meta={iv:await readPart(p,12),body:(await readPart(p+12,a-12)).buffer}
+ const m=JSON.parse(dec.decode(await unseal('title'+id,meta)))
+ p+=a
+ const content={iv:await readPart(p,12),body:new Blob([f.slice(p+12,p+b)])}
+ await unseal(id,{iv:content.iv,body:await content.body.arrayBuffer()})
+ p+=b
+ if(m.disc!==i||i===9&&m.cues?.length!==9)throw Error()
+ rows.push({id,meta,content});items.push({...m,id,content,extra:true})
+ }
+ let saved=false
+ if(store)try{await store(rows);saved=true}catch{}
+ for(const t of items)extras.set(t.id,t)
+ mode='songs'
+ if(!sound.snapshot().enabled&&live!=='guest'){station=10;chosen=items[9].id;persist()}
+ render();say(saved?'Sesión lista · 9 canciones guardadas en este navegador.':'Disponible solo en esta sesión. Revisa el espacio del navegador.')
+ }catch{say('No se pudo abrir el paquete. Elige el ZIP original de Radio 28 sin descomprimir.')}
+ finally{djBusy=false;install.disabled=false}
+ }
+ chooseDJ.onchange=()=>importDJ(chooseDJ.files[0])
+
  const keys=q('.keys28')
  const surprise=btn(q('.fmTop'),'↝ Al azar',()=>{let n=1+Math.floor(Math.random()*7);if(n===station)n=1+n%7;selectStation(n)})
  const float=btn(d.body,'♫',()=>openRadio(),'float3')
@@ -133,9 +243,9 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const syncFloat=()=>{float.hidden=!sound.snapshot().enabled||op.open||dialog.open||!!d.querySelector('dialog[open]')}
  d.addEventListener('close',()=>setTimeout(syncFloat,60),true)
  if(typeof MutationObserver!=='undefined')new MutationObserver(syncFloat).observe(d.body,{subtree:true,attributes:true,attributeFilter:['open']})
- btn(keys,'Anterior',()=>{const id=history.find(x=>x!==current()&&available(x));if(id)play(id);else say('Todavía no hay otra canción en el historial.')})
+ btn(keys,'Anterior',()=>{if(skipCue(-1))return;const id=history.find(x=>x!==current()&&available(x));if(id)play(id);else say('Todavía no hay otra canción en el historial.')})
  const powerButton=btn(keys,'Encender',()=>power(),'power28')
- btn(keys,'Siguiente',()=>advance())
+ btn(keys,'Siguiente',()=>{if(!skipCue(1))advance()})
  const star=btn(keys,'♡',()=>{const id=chosen||pool()[0];if(!id||!available(id))return;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];write('stars28',favorites);render()})
  const tabs=Object.entries({songs:'Emisora',favorites:'Favoritas',queue:'Cola',history:'Historial',duo:'En pareja',web:'En vivo ↗'}).map(([k,t])=>[k,btn(q('.fmTabs'),t,()=>{mode=k;render()})])
  const file=el('input',dialog);file.type='file';file.multiple=true;file.hidden=true;file.accept='audio/*'
@@ -149,7 +259,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  syncFloat();const a=sound.snapshot(),playing=a.enabled&&!a.failed,t=find(playing?current():chosen)||find(pool()[0])
  const title=t?.title||'Elige tu música';float.textContent='♫  '+title
  q('.tuning').textContent=freqs[station][1]+' · '+headers[station]
- dialog.style.setProperty('--dial',discs[station]);q('.imports28').hidden=station===8||mode==='web';pack.hidden=station!==0
+ dialog.style.setProperty('--dial',discs[station]);q('.imports28').hidden=station>=8||mode==='web';pack.hidden=station!==0
  tune.textContent=title
  q('.lcd b').textContent=title;q('.lcd small').textContent=t?.artist||'Biblioteca del dispositivo'
  signal.textContent=(playing?'● EN EL AIRE':'○ EN PAUSA')+(live?'   /   2 OYENTES':'')+(live==='host'?'   /   DJ':'')
@@ -159,11 +269,18 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  q('.vol28 span').textContent=vol.value+'%'
  dials.forEach((b,i)=>b.setAttribute('aria-pressed',i===station))
  tabs.forEach(([k,b])=>b.setAttribute('aria-pressed',k===mode))
- pack.disabled=loading;dialog.classList.toggle('onAir',playing)
+ pack.disabled=loading;install.disabled=loading||djBusy
+ labelDJ.textContent=session()?'DEL SUR AL NEÓN    /    09 PISTAS    ·    34:18':'RADIO 28    /    INSTALA TU SESIÓN PRIVADA'
+ djButton.textContent=playing&&current()===session()?.id?'Ⅱ Sesión DJ':'▶ Sesión DJ'
+ djButton.setAttribute('aria-pressed',station===10)
+ ownButton.setAttribute('aria-pressed',station===9)
+ dialog.classList.toggle('privateDJ',station>=9)
+ syncDJ(true);dialog.classList.toggle('onAir',playing)
  }
  function render(){
  status();if(!dialog.open)return
  collection.replaceChildren()
+ if(mode==='songs'&&station===10)return chapters()
  if(mode==='duo')return duo()
  if(mode==='web'){
  el('p',collection,'Chile en vivo · La radio de la habitación se pausa al abrir el reproductor oficial en otra pestaña.')
@@ -178,8 +295,8 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  ids.forEach((id,i)=>{
  const t=find(id);if(!t)return
  const row=el('div',collection,'','song28')
- const pick=btn(row,t.title,()=>{if(available(id))play(id);else say('Esta pista falta en tu dispositivo.')})
- el('small',pick,t.artist)
+ const pick=btn(row,t.title,()=>{if(available(id)){if(t.cues)return startDJ(0);if(station===10&&live!=='guest')station=t.disc!=null?9:t.station??0;play(id);}else say('Esta pista falta en tu dispositivo.')})
+ el('small',pick,t.artist+(t.bpm?' · '+t.bpm+' BPM':''));if(t.bpm)row.style.setProperty('--dial',colors[t.disc])
  if(id===current()&&sound.snapshot().enabled)pick.classList.add('selected28')
  if(mode==='queue')btn(row,'Quitar',()=>{if(live==='guest')return say('La cola la gestiona el DJ.');queue.splice(i,1);persist();render();broadcast()})
  else btn(row,live==='guest'?'Pedir':'+ Cola',()=>enqueue(id))
@@ -211,12 +328,14 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(!t||!available(id)){openRadio();return say('Importa esta canción en tu dispositivo para escucharla.')}
  const ticket=++seq
  try{
- const url=t.url||(t.extra?await source(t):null)
+ if(t.cues)say('Preparando la sesión…');const url=t.url||(t.extra?await source(t):null)
  if(ticket!==seq)return
  auto=true;chosen=id
  if(!bag.includes(id))bag.push(id)
  if(audio.ended&&current()===id)audio.currentTime=0
- const task=sound.select(t.mood,url?{id,title:t.title,url}:null)
+ const loudness=[-8.1,-14.3,-15.6,-8.7,-9.1,-9.1,-5.6,-12,-16.7,-15.3][t.disc]
+ const trim=loudness==null?1:Math.min(1,10**((-15.3-loudness)/20))
+ const task=sound.select(t.mood,url?{id,title:t.title,url,trim,offset:at}:null)
  await task
  if(ticket!==seq)return
  if(sound.snapshot().failed){auto=false;
@@ -226,14 +345,14 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  dead.clear();return say('Sin conexión a las pistas. Pulsa Play para reintentar.')
  }
  if(live==='guest')return disconnect('Pulsa Encender y acepta una nueva invitación.');return say('El navegador no pudo reproducirla. Prueba otro archivo o pulsa Encender.')}
- if(at>0&&Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration-.05,at)
- say('Aleatorio · '+freqs[station][1]);render();broadcast()
+ if(at>0&&Number.isFinite(audio.duration)&&Math.abs(audio.currentTime-at)>1.4)audio.currentTime=Math.min(audio.duration-.05,at);syncDJ(true)
+ say(t.cues?'Sesión continua · Toca un título para saltar a ese momento.':'Aleatorio · '+freqs[station][1]);render();broadcast()
  }catch{auto=false;say('No se pudo abrir el archivo en este dispositivo.')}
  }
  function advance(stationChange=false){
  if(live==='guest'){send({vote:true});voted=true;say('Votaste por saltar esta canción.');return}
  let id
- if(!stationChange)while(queue.length&&!id){const k=queue.shift();if(available(k))id=k}
+ if(!stationChange&&station!==10)while(queue.length&&!id){const k=queue.shift();if(available(k))id=k}
  if(!id)id=drawFM(pool(),bag,sound.snapshot().enabled||audio.ended?current():null)
  if(!id){openRadio();return say('Agrega música a esta emisora o elige otra frecuencia.')}
  persist();play(id)
@@ -241,8 +360,8 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  function power(){
  if(live==='guest')return say('El DJ controla la reproducción. Puedes salir desde En pareja.')
  if(sound.snapshot().enabled){++seq;auto=false;sound.toggle();broadcast();return}
- if(!pool().length){station=8;bag=[];mode='songs';render()}
- if(available(chosen)&&pool().includes(chosen)){
+ if(loading&&station>=9)return say('Recuperando la sesión…');if(!pool().length){station=8;bag=[];mode='songs';render()}
+ if(station===10&&session())return startDJ();if(available(chosen)&&pool().includes(chosen)){
  const saved=read('positionFM',null)
  play(chosen,false,!audio.src&&saved?.id===chosen?saved.time:0)
  }else advance()
@@ -343,7 +462,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  else if(Math.abs(audio.currentTime-v.time)>1.2&&Number.isFinite(audio.duration))audio.currentTime=v.time
  }
  window.onPack28=t=>{say(t);render()}
- Promise.allSettled([ready,restore()]).then(()=>{loading=false;notice='';say(pool().length?'Aleatorio · Sin repetir hasta terminar la lista.':'Importa el paquete o agrega tus archivos de audio.');render()})
+ Promise.allSettled([ready,restore()]).then(()=>{loading=false;notice='';if(station>=9&&!session())station=8;say(station===10?'Sesión continua · Toca un título para saltar a ese momento.':pool().length?'Aleatorio · Sin repetir hasta terminar la lista.':'Importa el paquete o agrega tus archivos de audio.');render()})
  $('#songs')?.addEventListener('click',e=>{e.stopImmediatePropagation();openRadio()},true)
  d.addEventListener('visibilitychange',()=>{if(!d.hidden){updateRoom();animate()}})
  setInterval(()=>{
