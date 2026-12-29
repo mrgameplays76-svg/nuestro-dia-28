@@ -1,0 +1,20 @@
+const version='dia28-8-1', root=self.registration.scope;
+const files=['./','index.html','unlock.js','app.webmanifest','icon192.png','icon512.png','cover.svg','recuerdos.bin'].map(x=>new URL(x,root).href);
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(version);
+ await c.addAll(files.filter(x=>!x.endsWith('.bin')).map(u=>new Request(u,{cache:'reload'})));
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('dia28-')&&key!==version)await caches.delete(key);
+ await self.clients.claim()
+})()));
+self.addEventListener('fetch',e=>{
+ const req=e.request;if(req.method!=='GET'||!files.includes(req.url))return;
+ e.respondWith((async()=>{
+ const c=await caches.open(version);
+ try{const response=await fetch(req);if(response.ok){try{await c.put(req,response.clone())}catch{}return response}
+ return await c.match(req)||response
+ }catch{return await c.match(req)||Response.error()}
+ })())
+})
