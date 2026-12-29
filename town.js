@@ -234,7 +234,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  for(const k of ['home','farm'])if(a?.[k]?.at>s[k].at){s[k]=a[k];if(active==='Nuestra casita'&&k==='home')house();if(active==='El huerto'&&k==='farm')farm();save()}
  }
  function receive(v){
- partnerAt=Date.now();if(v.u4){window.in4?.(v.u4);return}if(v.fm){window.receiveFM28?.(v.fm);return}
+ partnerAt=Date.now();if(v.loft){window.isla4?.receiveLoft?.(v.loft);return}if(v.u4){window.in4?.(v.u4);return}if(v.fm){window.receiveFM28?.(v.fm);return}
  if(v.away)remote=null
  if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look)){remote={...v,time:Date.now()};if(veil.hidden)world.wake()}
  if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)
@@ -363,7 +363,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  window.refresh3?.()
  window.fmLink28={send:fm=>send({fm}),status:()=>({who,online,near:online&&Date.now()-partnerAt<14000,invite:invite&&Date.now()<invite.exp}),stop:end}
  window.town28=name=>{
- const run={puzzle:()=>game('puzzle'),atlas,camera,restaurant,inside,farm,poses,transport,closet,market,dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
+ const run={cinema,puzzle:()=>game('puzzle'),atlas,camera,restaurant,inside,farm,poses,transport,closet,market,dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
  if(!dlg.open){dlg.showModal();world.start(calendar().night)}resetGoals();rank();run()
  }
  resetGoals();rank();if(pair.role())window.link12()

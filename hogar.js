@@ -72,6 +72,13 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const b=btn(stage,'',fn,'spot28');b.setAttribute('aria-label',title);b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
  el('span',b,title);b.onfocus=b.onpointerenter=()=>hint.textContent=title
  }
+ const play5=btn(room,'▶ Jugar 5.0',async()=>{
+ if(!window.isla4){hint.textContent='Preparando la isla…';return}
+ play5.disabled=true
+ try{const {enter}=await import('./loft.js');if(op.open&&room.hidden===false)enter({api:window.isla4,names:window.names9,night:calendar().night,reduced,day:()=>calendar().stamp,op})}
+ catch(err){console.error(err);hint.textContent='No se pudo abrir. Vuelve a intentar.'}
+ finally{play5.disabled=false}
+ },'play5')
  const people=btn(nav,'Conectar',()=>invite>Date.now()?openRadio(true):town('social',7))
  btn(nav,'Accesos ☰',()=>links.hidden?shortcuts():links.hidden=true)
  const mini=el('div',foot,'','deck28')
