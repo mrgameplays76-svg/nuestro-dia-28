@@ -19,7 +19,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  function save(){s.at=Date.now();write('world12'+who,s);rank()}
  function say(t){clearTimeout(tm);q('.toast').textContent=t;tm=setTimeout(()=>q('.toast').textContent='',2600)}
  function award(t,n=30,k=6){s.xp+=n;s.coins+=k;save();tap();say(t+'  +'+n+' XP  ♥ +'+k)}
- function dismiss(){world.reset();stop();stop=()=>{};active='';veil.hidden=true;paper.replaceChildren()}
+ function dismiss(){world.reset();stop();stop=()=>{};active='';veil.hidden=true;paper.replaceChildren();world.wake()}
  function node(tag,text='',parent=paper,cl=''){const el=d.createElement(tag);el.textContent=text;el.className=cl;parent.append(el);return el}
  const p=t=>node('p',t)
  function btn(t,fn,parent=paper,on=false){const b=node('button',t,parent,on?'on':'');b.onclick=()=>fn();return b}
@@ -227,7 +227,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  function receive(v){
  partnerAt=Date.now()
  if(v.away)remote=null
- if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look))remote={...v,time:Date.now()}
+ if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look)){remote={...v,time:Date.now()};if(veil.hidden)world.wake()}
  if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)
  if(v.home||v.farm)merge(v)
  if(v.invite&&['cine','radio','gato','puzzle','cocina'].includes(v.invite.type)){

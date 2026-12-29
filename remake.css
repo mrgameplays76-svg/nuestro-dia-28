@@ -87,3 +87,31 @@ body #note[open]{background:linear-gradient(140deg,#102f2a,#071a1a);border:1px s
 #opening.remake .start28 nav button:focus-visible,.gate button:focus-visible{outline:2px solid #fff7dd;outline-offset:3px}
 #opening.remake .start28 .play28 span{font-size:23px;line-height:1}
 @media(max-width:650px){body .bar #home{font-size:12px;padding:7px 10px}body #screen #tint{background:linear-gradient(#0417177a,transparent 25%,#04161730 44%,#031413ed 76%,#031413)}body #screen #copy #story{font-size:clamp(15px,2dvh,20px);line-height:1.4}}
+/* Keep overlay work independent from the chapter underneath. */
+body.covered28 :is(#road,#tools,.bar,#deck) *{animation-play-state:paused!important;transition:none!important}
+body.covered28 #screen #weather,body.covered28 #screen #particles,body.covered28 #screen #skyline8{visibility:hidden}
+body.clean28 #screen .basepic,body.lowFX28 #screen .basepic{display:none}
+body.clean28 :is(#note,#opening,#town12)::backdrop,body.clean28 :is(#note,#tools,#deck,.bar,#timeline,#playlist,#town12 .veil){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.clean28 #note::backdrop{background:#031512de}
+body #screen .shot[hidden] .camera{will-change:auto}
+body #screen .shot:not([hidden]){contain:paint}
+body #screen #heading .word span{will-change:auto}
+body #screen #weather i:nth-child(n+14),body.lowFX28 #screen #weather i:nth-child(n+5),body.lowFX28 .scenery i:nth-child(n+5),body.still28 :is(#screen #weather,.scenery i,#screen #particles,#screen .veil28){display:none!important}
+body.lowFX28 #screen :is(.camera,.camera img,.veil28,#particles){filter:none!important;mix-blend-mode:normal}
+body.lowFX28 #screen #heading .word span{animation:none!important;opacity:1!important;transform:none!important}
+body.flat28 :is(#screen,#opening,#town12) *{text-shadow:none!important;box-shadow:none!important}
+body.flat28 #screen .camera img{filter:none!important}
+body.gate form div{backdrop-filter:none;background:#061e21cf}
+body.gate .scenery i,#opening .scenery i{box-shadow:0 0 5px #ffcf69}
+body.gate main,#opening.remake .start28{animation-duration:.38s}
+#town12 .paper{contain:content}
+#town12 .paper button{transition:none}
+#town12 .wall12 button{content-visibility:auto;contain-intrinsic-size:auto 178px}
+#world9 .perf28{margin:16px auto;max-width:480px;text-align:left;background:#081d1b;border:1px solid #d6e2cf33;border-radius:15px;padding:14px;color:#f2f8ea}
+#world9 .perf28 h3{margin:0 0 8px;font:italic 24px Georgia}
+#world9 .perf28 label{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:6px;border-top:1px solid #fff1;font:14px system-ui}
+#world9 .perf28 select{font:14px system-ui;border-radius:8px;background:#1e3b35;border:1px solid #fff4;color:white;padding:7px;max-width:54%}
+#world9 .perf28 input{width:20px;height:20px;accent-color:#ecce91;margin:0}
+#world9 .perf28 p{font:13px/1.45 system-ui;color:#c3d5cb}
+#meter28{position:fixed;z-index:99999;left:8px;top:calc(env(safe-area-inset-top) + 2px);background:#0b241fdf;color:#bdfacc;pointer-events:none;padding:2px 5px;font:11px monospace;border-radius:4px}
+#meter28[hidden]{display:none!important}

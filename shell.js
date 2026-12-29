@@ -1,6 +1,6 @@
 function vista(root,caption){
  const scene=document.createElement('div');scene.className='scenery';scene.setAttribute('aria-hidden','true')
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<28;i++){
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<10;i++){
  const dot=document.createElement('i');dot.style.cssText='left:'+(i*37%98)+'%;top:'+(44+i*31%55)+'%;animation-delay:-'+(i%13)+'s;animation-duration:'+(5+i%6)+'s';scene.append(dot)
  }
  root.prepend(scene)
@@ -45,10 +45,10 @@ function remake({open,read,write,scene,sound,reduced,map,calendar}){
  line.onpointermove=e=>{if(!line.hasPointerCapture(e.pointerId))return;drag=true;window.scrollTo({top:seek(e)*($('#road').offsetHeight-innerHeight)/last,behavior:'instant'})}
  line.onpointerup=e=>{if(!drag||line.hasPointerCapture(e.pointerId))window.routeGo(Math.round(seek(e)))}
  line.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();window.routeGo(e.key==='Home'?0:e.key==='End'?last:scene()+(e.key==='ArrowLeft'?-1:1))}}
- const before=window.motionExtras,progress=window.routeProgress
+ let lastVeil=-1;const before=window.motionExtras,progress=window.routeProgress
  window.motionExtras=(v,i)=>{before?.(v,i);if(reduced||document.body.classList.contains('eco9'))return
  const a=Math.max(0,Math.min(14,v)),lo=Math.floor(a),blend=a-lo
- veil.style.background='linear-gradient(118deg,'+palette[lo]+',transparent 54%,'+palette[Math.min(14,lo+1)]+')'
+ if(lastVeil!==lo){lastVeil=lo;veil.style.background='linear-gradient(118deg,'+palette[lo]+',transparent 54%,'+palette[Math.min(14,lo+1)]+')'}
  veil.style.opacity=String(.035+.29*Math.sin(Math.PI*blend))}
  window.routeProgress=i=>{progress(i);announce(i);if(!op.open)write('resume28',i)
  if(!reduced&&!document.body.classList.contains('eco9'))$('#story').animate([{opacity:.15,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:690,easing:'ease-out'})}

@@ -1,10 +1,10 @@
 // The network and saved state retain the original island's coordinates.
 export const project=(x,y)=>[650+x-y,94+(x+y)/2]
 export const unproject=(u,v)=>[(u-650)/2+v-94,v-94-(u-650)/2]
-export function landscape(places,night,season){
- const a=document.createElement('canvas');a.width=1580;a.height=926
+export function landscape(places,night,season,scale=1){
+ const a=document.createElement('canvas');a.width=Math.round(1580*scale);a.height=Math.round(926*scale)
  const c=a.getContext('2d'),grass=['#8ebf63','#c18946','#a2beb2','#8ec477'][season],ink='#252e38'
- let seed=2817
+ c.scale(scale,scale);let seed=2817
  const r=n=>(seed=seed*16807%2147483647)%n
  function poly(f,...points){c.fillStyle=f;c.beginPath();points.forEach(([x,y,z=0],i)=>{const [u,v]=project(x,y);if(!i)c.moveTo(u,v-z);else c.lineTo(u,v-z)});c.closePath();c.fill()}
  const land=(x,y,w,h,f,z=0)=>poly(f,[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z])
@@ -12,7 +12,7 @@ export function landscape(places,night,season){
  poly(l,[x+w,y,b],[x+w,y+h,b],[x+w,y+h,z],[x+w,y,z])
  poly(f,[x,y+h,b],[x+w,y+h,b],[x+w,y+h,z],[x,y+h,z])
  land(x,y,w,h,t,z)}
- c.fillStyle=night?'#11334b':'#398e98';c.fillRect(0,0,a.width,a.height)
+ c.fillStyle=night?'#11334b':'#398e98';c.fillRect(0,0,1580,926)
  for(let i=0;i<5200;i++){c.fillStyle=i%3?'#95f6eb3b':'#122f4840';c.fillRect(r(1580),r(926),3+r(13),1+r(2))}
  for(const [margin,f,z] of [[0,'#abede3',-9],[8,'#956741',-6],[9,'#f5d898',0],[31,grass,0]])land(margin,margin,900-2*margin,630-2*margin,f,z)
  land(47,429,180,166,'#f6cd8e');land(458,420,174,172,'#d7ede0')
@@ -60,6 +60,6 @@ export function landscape(places,night,season){
  for(const k of [-55,55]){box(x+k,y,2,2,30,0,ink,ink,ink);box(x+k-2,y-2,6,6,36,29,'#ffae40','#ffe48d',ink);lights.push([...project(x+k,y),32])
  for(let j=0;j<12;j++){const [a,b]=project(x+k+r(20)-10,y+r(15)-6);c.fillStyle=['#ffcf52','#fff9da','#dd7a58'][r(3)];c.fillRect(a,b,3,3)}}
  }
- if(night){c.fillStyle='#10134078';c.fillRect(0,0,a.width,a.height);for(const [x,y,z] of lights){const g=c.createRadialGradient(x,y-z,0,x,y-z,32);g.addColorStop(0,'#ffe487bb');g.addColorStop(1,'#ff9c2e00');c.fillStyle=g;c.fillRect(x-32,y-z-32,64,64)}}
+ if(night){c.fillStyle='#10134078';c.fillRect(0,0,1580,926);for(const [x,y,z] of lights){const g=c.createRadialGradient(x,y-z,0,x,y-z,32);g.addColorStop(0,'#ffe487bb');g.addColorStop(1,'#ff9c2e00');c.fillStyle=g;c.fillRect(x-32,y-z-32,64,64)}}
  return a
 }
