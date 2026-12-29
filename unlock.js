@@ -24,7 +24,7 @@ async function unlock(value){
  window.assetUrl=s=>urls[s]||s;window.localTracks={};
  history.replaceState(null,'',location.pathname+location.search);
  const d=new DOMParser().parseFromString(p.html,'text/html');
- d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="stylesheet" href="remake.css"><link rel="stylesheet" href="hogar.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
+ d.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="town.css"><link rel="stylesheet" href="remake.css"><link rel="stylesheet" href="hogar.css"><link rel="stylesheet" href="universo.css"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">');
  for(const t of d.querySelectorAll('style[data-file]')){t.textContent=p.css[t.dataset.file].replace(/assets\/[a-zA-Z0-9_.-]+/g,s=>urls[s]||s)}
  document.open();document.write('<!doctype html>'+d.documentElement.outerHTML);document.close();
  performance28();prepare(p);
@@ -102,6 +102,7 @@ function prepare(p){
  .replaceAll('fade(volume,','fade(volume*(external?.trim??1),')
  code['story-sound.js']=(music.slice(0,begin)+'let external=null;'+selection+music.slice(end))
  .replace('...tracks[i],i,','...tracks[i],...(external?{title:external.title,artist:"Mi biblioteca",extraId:external.id}:{}),i,')
+ .replace('gain.connect(analyser);','if(window.eq4)window.eq4(ctx,gain,analyser);else gain.connect(analyser);')
  .replace('if(enabled)level(volume);','if(enabled)level(volume*(external?.trim??1));')
  .replace('if(!enabled)return select(i);','if(!enabled)return select(i,external);')
  }

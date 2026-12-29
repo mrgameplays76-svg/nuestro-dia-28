@@ -1,5 +1,6 @@
 import {walk,places,person,free} from './world.js'
 import {connect} from './live.js'
+import {salon} from './salon.js'
 import {arcade} from './games.js'
 const fresh=()=>({at:0,xp:0,coins:28,owned:[],visits:[],wins:0,flowers:0,hearts:0,pics:{},music:[0,0,0],seconds:0,duo:0,harvest:0,
  looks:[['#769457','#292025','#d89869',false,false,false,false],['#92c9b1','#291e2a','#f4bd8d',true,true,false,true]],
@@ -47,8 +48,8 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  list([['Empezar el paseo',dismiss,true],['Ver el mapa',atlas],['Álbum',gallery],['Los dos',social]]);write('welcome12',true)
  }else if(calendar().special)say(calendar().special)
  }
- function menu(){panel('Todo a mano');list([['Mapa',atlas],['De paseo',transport],['Modo foto',camera],['Álbum',gallery],['Restaurante',restaurant],['Almacén',market],['Cápsulas',capsules],['Nuestro año',wrap],['Casita',house],['Juegos',games],['Música',music],['Los dos',social],['Misiones',quests],['Resumen',stats],['Ajustes',()=>old(5)],['Agregar foto',()=>old(4)],['Cielo',()=>old(2)],['Jardín',()=>old(0)],['Editar y compartir',()=>old(7)],['Logros',()=>exit(()=>hub(2))],['Calendario',dates],['Volver a la historia',()=>exit()]])}
- function atlas(){panel('¿Dónde vamos?',s.visits.length+' / 12 lugares');list(places.map(o=>[(s.visits.includes(o.i)?'✓ ':'')+o.name,()=>travel(o.i)]));list([['Menú',menu],['Misiones',quests],['Mi personaje',closet]])}
+ function menu(){panel('Todo a mano');list([['Mapa',atlas],['Celular',()=>window.phone4?.()],['De paseo',transport],['Modo foto',camera],['Álbum',gallery],['Restaurante',restaurant],['Almacén',market],['Cápsulas',capsules],['Nuestro año',wrap],['Casita',house],['Juegos',games],['Música',music],['Los dos',social],['Misiones',quests],['Resumen',stats],['Ajustes',()=>old(5)],['Agregar foto',()=>old(4)],['Cielo',()=>old(2)],['Jardín',()=>old(0)],['Editar y compartir',()=>old(7)],['Logros',()=>exit(()=>hub(2))],['Calendario',dates],['Volver a la historia',()=>exit()]])}
+ function atlas(){panel('¿Dónde vamos?',s.visits.length+' / 12 lugares');list([['La guantera',glove],['Salón de juegos',()=>window.isla4.play()],['Cabina de fotos',()=>window.phone4?.('Cámara')]]);list(places.map(o=>[(s.visits.includes(o.i)?'✓ ':'')+o.name,()=>travel(o.i)]));list([['Menú',menu],['Misiones',quests],['Mi personaje',closet]])}
  function travel(i){
  const yr=annual();if(!yr.places.includes(i))yr.places.push(i);const o=places[i];world.pos.x=o.x;world.pos.y=o.y+25
  world.refresh();if(!s.visits.includes(i)){s.visits.push(i);award(o.name,35,6)}
@@ -60,11 +61,18 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  3:[['Las cinco postales',()=>slides([4,5,6,7,8])],['Puente rojo',()=>exit(()=>photo(6))],['Fogata',()=>game('fogata')],['Pescar',()=>game('pesca')],['Cabaña',unlock(25,()=>{panel('Cabaña del bosque');image(4);list([['Pescar',()=>game('pesca')],['Encender fuego',()=>game('fogata')]])})],['Viajar al sur',()=>go(7)]],
  5:[['Restaurante',restaurant],['Almacén',market],['Cocinar',()=>game('cocina')],['Pedir algo',()=>gesture('☕')],['Picnic',unlock(20,()=>slides([1,4,7,8]))]],
  6:[['Pescar',()=>game('pesca')],['Tesoro',()=>game('tesoro')],['Isla secreta',unlock(28,()=>secret(false))]],
- 7:[['Volver a esa noche',()=>go(6)],['Radio',music],['Carrera',()=>game('carrera')]],
- 8:[['Ping pong',()=>game('ping')],['Laberinto',()=>game('laberinto')],['Juegos clásicos',()=>old(3)]],
+ 7:[['La guantera',glove],['Volver a esa noche',()=>go(6)],['Radio',music],['Carrera',()=>game('carrera')]],
+ 8:[['Bingo',()=>window.isla4.play()],['Cabina de fotos',()=>window.phone4?.('Cámara')],['Ping pong',()=>game('ping')],['Laberinto',()=>game('laberinto')],['Juegos clásicos',()=>old(3)]],
  9:[['Sentarse',()=>gesture('☕')],['Constelaciones',()=>old(2)],['Calendario',dates],['Aurora',unlock(50,()=>secret(true))]],
  10:[['Abrir el recuerdo',()=>go(13)],['Regalar',()=>gesture('🎁')],['Armar una foto',()=>game('puzzle')]]
  })[i]);btn('Salir a caminar',dismiss)
+ }
+ function glove(){
+ panel('La guantera','Una pista del primer nivel')
+ const items=['Gomitas de eucalipto','Gomitas de sandía','Jugo de naranja','Red Bull de açaí']
+ p('¿Qué dos cosas guardamos aquí?');const a=new Set()
+ for(const [i,t] of items.entries()){const b=btn(t,()=>{if(a.has(i))a.delete(i);else a.add(i);b.textContent=(a.has(i)?'✓ ':'')+t
+ if(a.size===2){if(a.has(0)&&a.has(3)){if(!s.glove){s.glove=true;award('La guantera',28,28)}panel('¡Te acordaste!');p('Red Bull de açaí y gomitas de eucalipto. ♥');btn('Volver al mapa',atlas)}else{glove();say('Inténtalo otra vez')}}})}
  }
  function poses(){panel('Aquí contigo');list(['♥ Abrazo','♡ Beso','∞ De la mano','♪ Bailar','☕ Sentarse','🌷 Regalar flor','🎁 Regalo','✦ Saludar'].map(t=>[t,()=>gesture(t.split(' ')[0])]))}
  function gesture(t){dismiss();world.gesture(t);if(t==='🌷'){s.flowers++;annual().flowers++}if(['♥','♡'].includes(t))s.hearts++;save();send({emote:t});if(t==='☕'&&world.near()?.i===9&&!s.bench){s.bench=true;award('Banca secreta',60,28)}}
@@ -226,7 +234,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  for(const k of ['home','farm'])if(a?.[k]?.at>s[k].at){s[k]=a[k];if(active==='Nuestra casita'&&k==='home')house();if(active==='El huerto'&&k==='farm')farm();save()}
  }
  function receive(v){
- partnerAt=Date.now();if(v.fm){window.receiveFM28?.(v.fm);return}
+ partnerAt=Date.now();if(v.u4){window.in4?.(v.u4);return}if(v.fm){window.receiveFM28?.(v.fm);return}
  if(v.away)remote=null
  if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look)){remote={...v,time:Date.now()};if(veil.hidden)world.wake()}
  if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)
@@ -251,7 +259,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  try{live=await connect(pair,receive,ok=>{online=ok;if(ok)send({present:true});else remote=null})}catch{online=false}
  }
  function games(){panel('Arcade');p('Jueguen en esta pantalla o inviten desde «Los dos».');list([
- ...Object.entries({gato:'Gato',puzzle:'Puzzle',cocina:'Cocina',laberinto:'Laberinto',tesoro:'Tesoro',pesca:'Pesca',carrera:'Carrera',ping:'Ping pong',fogata:'Fogata'}).map(([k,t])=>[t,()=>game(k)]),['11 clásicos',()=>old(3)],['Los dos',social]])}
+ ...Object.entries({gato:'Gato',puzzle:'Puzzle',cocina:'Cocina',laberinto:'Laberinto',tesoro:'Tesoro',pesca:'Pesca',carrera:'Carrera',ping:'Ping pong',fogata:'Fogata'}).map(([k,t])=>[t,()=>game(k)]),['Salón · Nuevos juegos',()=>window.isla4.play()],['11 clásicos',()=>old(3)],['Los dos',social]])}
  function game(type,id=null,leader=true){
  panel('Arcade',id?'En línea':'En este dispositivo');match=id
  gameObj=arcade({type,id,leader,names:leader===!side?names:[...names].reverse(),node,p,btn,board,paper,list,entries,send:v=>send({...v,match:id}),won:()=>{annual().games++;s.wins++;award('Partida completada',40,8)},back:games})
@@ -312,7 +320,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  list([['Regalar ramo',()=>{if(!basket[2])return say('Faltan tulipanes');basket[2]--;gesture('🌷')}],['Restaurante',restaurant]])
  }
  function restaurant(){
- panel('Mesa para dos');const basket=s.basket||[0,0,0]
+ panel('Mesa para dos');btn('Pedir dos hamburguesas · ♥ 4',()=>{if(s.coins<4)return say('Faltan corazones');s.coins-=4;s.burgers=(s.burgers||0)+1;save();gesture('☕');say('Dos hamburguesas en la mesa ♥')});const basket=s.basket||[0,0,0]
  p('Desayuno de la casa · frutillas y croissants.')
  list([['Preparar desayuno',()=>{if(!basket[0]||!basket[1])return say('Consigue ambos ingredientes en el almacén');basket[0]--;basket[1]--;s.breakfast=(s.breakfast||0)+1;award('Desayuno para dos',20,2);slides([4,7,8])}],['Almacén',market],['Cocinar',()=>game('cocina')],['Invitar a cocinar',()=>ask('cocina')]])
  }
@@ -343,14 +351,20 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const y=calendar().stamp.slice(0,4);s.years??={}
  return s.years[y]??={seconds:0,duo:0,places:[],games:0,flowers:0}
  }
+ window.isla4={
+ state:()=>s,peer:()=>peer,save,award,send,other,side:()=>side,entries,
+ launch:fn=>{if(!dlg.open){dlg.showModal();world.start(calendar().night);resetGoals();rank()}fn()},
+ play:()=>{panel('Salón de juegos');stop=salon({paper,node,p,btn,list,board,names,entries,read,write,side,send,award,save,state:s,peer,back:games,online:()=>online&&Date.now()-partnerAt<14000})},
+ travel
+ }
  window.roomStyle3=()=>s.looks.map((look,i)=>i!==side&&other()?.look||look)
  window.drawRoom3=(c,look)=>{const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);person(ctx,16,43,look)}
  window.roomPhoto3=i=>entries[i%entries.length]?.src
  window.refresh3?.()
  window.fmLink28={send:fm=>send({fm}),status:()=>({who,online,near:online&&Date.now()-partnerAt<14000,invite:invite&&Date.now()<invite.exp}),stop:end}
  window.town28=name=>{
- const run={closet,market,dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
- dlg.showModal();world.start(calendar().night);resetGoals();rank();run()
+ const run={puzzle:()=>game('puzzle'),atlas,camera,restaurant,inside,farm,poses,transport,closet,market,dates,gallery,games,stats:wrap,social,pet,quests,house,capsules}[name];if(!run)return
+ if(!dlg.open){dlg.showModal();world.start(calendar().night)}resetGoals();rank();run()
  }
  resetGoals();rank();if(pair.role())window.link12()
 }

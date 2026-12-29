@@ -1,5 +1,5 @@
 import {landscape,project,unproject} from './iso.js'
-export const places=['Casita','Cine','Arcade','San Fabián','Huerto','Café','Playa','Neón','Feria','Mirador','Navidad','Taller'].map((name,i)=>({name,i,x:130+i%4*210,y:141+185*Math.floor(i/4)}))
+export const places=['Casita','Cine','Chuck E. Cheese','San Fabián','Huerto',"Carl’s Jr.",'Playa','Neón','Feria','Mirador','Navidad','Taller'].map((name,i)=>({name,i,x:130+i%4*210,y:141+185*Math.floor(i/4)}))
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export const free=(x,y)=>x>=52&&y>=54&&x<850&&y<=572&&!places.some(p=>Math.abs(x-p.x)<46&&y<p.y+3&&y>p.y-70)
 const pen=c=>(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),w,h)}
