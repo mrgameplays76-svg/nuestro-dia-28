@@ -1579,8 +1579,10 @@ function start() {
     }
     stops.forEach((_, i)=>by('stop' + i).onclick = ()=>visit(i));
     by('map').onclick = ()=>{
-        by('options').open = false;
-        settings(menu.hidden);
+        const options = by('options');
+        const show = menu.hidden || options.open;
+        options.open = false;
+        settings(show);
     };
     by('buddy').onclick = ()=>{
         settings(false);
@@ -1981,6 +1983,7 @@ function start() {
             settings(false);
             move(porch);
             goal = 10;
+            say('Camino a la cabaña…');
         }
     });
     bind('roomEdit', ()=>toggleEdit(true));
@@ -2291,8 +2294,10 @@ function start() {
             save.flowers |= 1 << i;
             say(left() < 0 ? '¡Las tres! Vuelve a la cabaña.' : 'Una flor para el jardín');
             persist();
-        } else if (left() >= 0) move(flowers[left()]);
-        else if (dist(player, porch) > 1.4) move(porch);
+        } else if (left() >= 0) {
+            move(flowers[left()]);
+            say('Camino a la flor…');
+        } else if (dist(player, porch) > 1.4) move(porch);
         else if (save.decor.every((x)=>x === 0)) {
             save.decor = [
                 1,
@@ -2358,9 +2363,14 @@ function start() {
             toggleEdit(false);
             return;
         }
-        by('options').open = true;
-        settings(menu.hidden);
-        if (!menu.hidden) menu.scrollTop = by('options').offsetTop - 14;
+        const options = by('options');
+        if (!menu.hidden && options.open) {
+            settings(false);
+            return;
+        }
+        settings(true);
+        options.open = true;
+        menu.scrollTop = options.offsetTop - 14;
     };
     by('back').onclick = ()=>settings(false);
     by('locate').onclick = ()=>{
@@ -2388,6 +2398,7 @@ function start() {
         save.zoom = clamp(save.zoom + (id === 'plus' ? .15 : -.15), .7, 1.7);
         size();
         persist();
+        say('Zoom · ' + Math.round(save.zoom * 100) + ' %');
     };
     addEventListener('resize', size);
     addEventListener('blur', ()=>{

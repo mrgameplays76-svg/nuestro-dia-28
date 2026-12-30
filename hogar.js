@@ -92,15 +92,27 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const modal=el('dialog',d.body);modal.id='valley1';modal.setAttribute('aria-label','Nuestro Mundo')
  modal.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#16362f;color:#fff6dc'
  const frame=el('iframe',modal);frame.title='Nuestro Mundo · San Fabián'
- frame.style.cssText='border:none;width:100%;height:100%;display:block'
+ // Keep the game independent of the portal's dialog layout and intrinsic iframe height.
+ const viewport='position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;'
+ modal.style.cssText+=';'+viewport
+ frame.style.cssText=viewport+'display:block!important;pointer-events:auto!important;'
+ frame.tabIndex=0
  const close=btn(modal,'‹ Volver a casa',()=>modal.close())
- close.style.cssText='position:absolute;top:16px;right:16px;padding:14px;border-radius:16px;color:white;background:#14382d'
+ close.style.cssText='position:absolute;z-index:2;top:16px;right:16px;padding:14px;border-radius:16px;color:white;background:#14382d'
  const role=link().who||'guest',slot='valley1-'+role
  const post=(valley,value)=>frame.contentWindow?.postMessage({valley,value},location.origin)
  const current=()=>role===(link().who||'guest')&&role!=='guest'?window.isla4:null
- const cover=()=>post('covered',Array.from(d.querySelectorAll('dialog[open]')).some(x=>x!==op&&x!==modal))
- const layers=d.defaultView?new MutationObserver(cover):null
- layers?.observe(d.body,{subtree:true,attributes:true,attributeFilter:['open']})
+ let obscured=false
+ const cover=()=>{
+ if(!modal.open)return
+ const top=d.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('dialog[open]')
+ const blocked=!!top&&top!==modal
+ if(blocked!==obscured){obscured=blocked;post('covered',blocked)}
+ }
+ const layers=d.defaultView?new MutationObserver(records=>{
+ if(records.some(r=>r.type==='attributes'||[...r.removedNodes,...r.addedNodes].some(n=>n.nodeName==='DIALOG')))cover()
+ }):null
+ layers?.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']})
  const playerState=()=>post('player',{playing:!audio.paused,title:sound.snapshot().title||'Radio 28 FM'})
  audio.addEventListener('playing',playerState);audio.addEventListener('pause',playerState)
  let pulse40=0
@@ -123,7 +135,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(valley==='ready'){
  const local=read(slot,null),cloud=api?.state()?.valley1
  post('init',{role:role==='c'?1:0,peer:api?.peer?.()?.valley1?.life?.room,save:cloud?.at>(local?.at||0)?cloud:local})
- close.hidden=true;frame.focus();playerState()
+ close.hidden=true;frame.focus();playerState();if(layers){obscured=false;cover()}
  }else if(valley==='exit')modal.close()
  else if(valley==='position'&&Number.isFinite(value?.x)&&Number.isFinite(value?.y))api?.send({valley1:value})
  else if(valley==='layout'&&value?.items?.length===8)api?.send({valley1:{layout:value}})
@@ -154,7 +166,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  modal.remove();if(op.open)menu52.focus({preventScroll:true})
  }
  window.partnerValley1=partner;window.addEventListener('message',receive)
- frame.src='./mundo/index.html?v=40';modal.showModal()
+ frame.src='./mundo/index.html?v=401';modal.showModal()
  }
  function computer(){
  links.dataset.chat='';links.replaceChildren();links.hidden=false

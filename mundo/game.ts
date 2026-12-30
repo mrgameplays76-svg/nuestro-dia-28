@@ -588,7 +588,11 @@ function start(){
  stops.forEach((q,i)=>{by('stop'+i).textContent=q.icon+' '+q.title+(journal.visits&(1<<i)?' ✓':'')})
  }
  stops.forEach((_,i)=>by('stop'+i).onclick=()=>visit(i))
- by('map').onclick=()=>{(by('options') as HTMLDetailsElement).open=false;settings(menu.hidden)}
+ by('map').onclick=()=>{
+ const options=by('options') as HTMLDetailsElement
+ const show=menu.hidden||options.open
+ options.open=false;settings(show)
+ }
  by('buddy').onclick=()=>{settings(false);activity(4)}
  for(const kind of [1,2])by(kind===1?'cat':'dog').onclick=()=>{
  if(nearby()!==4||room.pet)return
@@ -741,7 +745,7 @@ function start(){
  }
  const session=Math.random().toString(36).slice(2)
  const bind=(id:string,fn:()=>void)=>{by(id).onclick=()=>{fn();refresh();persist()}}
- bind('door',()=>{if(inside)enter(false);else if(dist(player,porch)<1.4)enter(true);else{settings(false);move(porch);goal=10}})
+ bind('door',()=>{if(inside)enter(false);else if(dist(player,porch)<1.4)enter(true);else{settings(false);move(porch);goal=10;say('Camino a la cabaña…')}})
  bind('roomEdit',()=>toggleEdit(true));bind('decorBtn',()=>toggleEdit(true));bind('done',()=>toggleEdit(false))
  bind('window40',()=>change(r=>r.windows=((r.windows||0)+1)%3))
  bind('wall',()=>change(r=>r.wall=(r.wall+1)%3));bind('floor',()=>change(r=>r.floor=(r.floor+1)%3))
@@ -841,7 +845,7 @@ function start(){
  if(nearby()>=0){activity(nearby());return}
  const i=near()
  if(i>=0){save.flowers|=1<<i;say(left()<0?'¡Las tres! Vuelve a la cabaña.':'Una flor para el jardín');persist()}
- else if(left()>=0)move(flowers[left()])
+ else if(left()>=0){move(flowers[left()]);say('Camino a la flor…')}
  else if(dist(player,porch)>1.4)move(porch)
  else if(save.decor.every(x=>x===0)){save.decor=[1,1,1];persist();say('¡El jardín de los dos ya floreció!')}
  else{
@@ -858,12 +862,18 @@ function start(){
  dirty=true
  }
  function settings(on:boolean){if(on)summary();menu.hidden=!on;by('map').setAttribute('aria-expanded',String(on));by('info').setAttribute('aria-expanded',String(on));keys.clear();drag=null;if(!on)by('garden')?.remove();else menu.scrollTop=0;dirty=true}
- by('info').onclick=()=>{if(editing){toggleEdit(false);return}(by('options') as HTMLDetailsElement).open=true;settings(menu.hidden);if(!menu.hidden)menu.scrollTop=by('options').offsetTop-14};by('back').onclick=()=>settings(false)
+ by('info').onclick=()=>{
+ if(editing){toggleEdit(false);return}
+ const options=by('options') as HTMLDetailsElement
+ if(!menu.hidden&&options.open){settings(false);return}
+ settings(true);options.open=true;menu.scrollTop=options.offsetTop-14
+ }
+ by('back').onclick=()=>settings(false)
  by('locate').onclick=()=>{settings(false);move(porch)}
  by('perf').onclick=()=>{showPerf=!showPerf;by('perf').textContent=showPerf?'Ocultar rendimiento':'Ver rendimiento';settings(false)}
  by('home').onclick=()=>{persist();if(embedded)send('exit');else location.href='../'}
  act.onclick=()=>{settings(false);action()}
- for(const id of ['minus','plus'])by(id).onclick=()=>{save.zoom=clamp(save.zoom+(id==='plus'?.15:-.15),.7,1.7);size();persist()}
+ for(const id of ['minus','plus'])by(id).onclick=()=>{save.zoom=clamp(save.zoom+(id==='plus'?.15:-.15),.7,1.7);size();persist();say('Zoom · '+Math.round(save.zoom*100)+' %')}
  addEventListener('resize',size)
  addEventListener('blur',()=>{keys.clear();drag=null;persist()})
  addEventListener('pagehide',persist)
