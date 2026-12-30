@@ -295,7 +295,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  for(const k of ['home','farm'])if(a?.[k]?.at>s[k].at){s[k]=a[k];if(active==='Nuestra casita'&&k==='home')house();if(active==='El huerto'&&k==='farm')farm();save()}
  }
  function receive(v){
- partnerAt=Date.now();if(v.loft){window.isla4?.receiveLoft?.(v.loft);return}if(v.u4){window.in4?.(v.u4);return}if(v.fm){window.receiveFM28?.(v.fm);return}
+ partnerAt=Date.now();if(Object.hasOwn(v,'valley1')){window.partnerValley1?.(v.valley1);return}if(v.loft){window.isla4?.receiveLoft?.(v.loft);return}if(v.u4){window.in4?.(v.u4);return}if(v.fm){window.receiveFM28?.(v.fm);return}
  if(v.away)remote=null
  if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look)){remote={...v,time:Date.now()};if(veil.hidden)world.wake()}
  if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)

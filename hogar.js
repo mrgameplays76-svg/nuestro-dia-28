@@ -78,10 +78,50 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  links.dataset.chat='';links.replaceChildren();links.hidden=false
  const title=el('div',links,'','title28');el('strong',title,extra?'Más opciones':'Accesos rápidos');btn(title,extra?'‹ Volver':'Cerrar',()=>extra?shortcuts():links.hidden=true)
  const g=el('div',links,'','grid28')
+ if(!extra){
+ const v=btn(g,'Nuestro Mundo · San Fabián',valley)
+ v.style.cssText='grid-column:1/-1;background:#d7efbc;color:#102421;text-align:center'
+ }
  const items=extra?spots.slice(7):spots.slice(0,7)
  for(const [t,,,,,fn] of items)btn(g,t,fn)
  if(!extra){btn(g,'Más opciones',()=>shortcuts(true));return}
  for(const [t,fn] of [['Vestidor',()=>town('closet')],['Clima',climate],['Avatares',pose],['Tienda',()=>town('market')],['La casita',()=>town('house',6)],['Cápsulas',()=>town('capsules')],['Nuestro año',()=>action(8)],['Ajustes',()=>action(6)],['Los dos',()=>town('social',7)],['Menú clásico',classic]])btn(g,t,fn)
+ }
+ function valley(){
+ if(d.getElementById('valley1'))return
+ links.hidden=true
+ const modal=el('dialog',d.body);modal.id='valley1';modal.setAttribute('aria-label','Nuestro Mundo')
+ modal.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#16362f;color:#fff6dc'
+ const frame=el('iframe',modal);frame.title='Nuestro Mundo · San Fabián'
+ frame.style.cssText='border:none;width:100%;height:100%;display:block'
+ const close=btn(modal,'‹ Volver a casa',()=>modal.close())
+ close.style.cssText='position:absolute;top:16px;right:16px;padding:14px;border-radius:16px;color:white;background:#14382d'
+ const role=link().who||'guest',slot='valley1-'+role
+ const post=(valley,value)=>frame.contentWindow?.postMessage({valley,value},location.origin)
+ const current=()=>role===(link().who||'guest')&&role!=='guest'?window.isla4:null
+ const partner=value=>post('partner',value)
+ const receive=e=>{
+ if(e.source!==frame.contentWindow||e.origin!==location.origin||!modal.open)return
+ const {valley,value}=e.data||{},api=current()
+ if(valley==='ready'){
+ const local=read(slot,null),cloud=api?.state()?.valley1
+ post('init',{role:role==='c'?1:0,save:cloud?.at>(local?.at||0)?cloud:local})
+ close.hidden=true;frame.focus()
+ }else if(valley==='exit')modal.close()
+ else if(valley==='position'&&Number.isFinite(value?.x)&&Number.isFinite(value?.y))api?.send({valley1:{x:value.x,y:value.y}})
+ else if(valley==='save'&&value&&Array.isArray(value.decor)){
+ const snapshot={at:Date.now(),x:value.x,y:value.y,flowers:value.flowers,decor:value.decor.slice(0,3),zoom:value.zoom}
+ write(slot,snapshot)
+ if(api){api.state().valley1=snapshot;api.save()}
+ }
+ }
+ modal.onclose=()=>{
+ current()?.send({valley1:null});window.removeEventListener('message',receive)
+ if(window.partnerValley1===partner)delete window.partnerValley1
+ modal.remove();menu52.focus({preventScroll:true})
+ }
+ window.partnerValley1=partner;window.addEventListener('message',receive)
+ frame.src='./mundo/index.html';modal.showModal()
  }
  function computer(){
  links.dataset.chat='';links.replaceChildren();links.hidden=false
