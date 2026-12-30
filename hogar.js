@@ -34,11 +34,11 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(window.town28&&[1,2,5,7,8].includes(i))return actions[i]()
  leave(actions[i],i!==0)
  }
- window.beginStory51=()=>{returnRoom=false;lastPort=port.scrollLeft;if(op.open)op.close()}
+ window.beginStory51=()=>{d.getElementById?.("valley1")?.close();returnRoom=false;lastPort=port.scrollLeft;if(op.open)op.close()}
  window.home51=()=>{
  returnRoom=false
  if(!op.open)write('resume28',scene())
- for(const layer of ['#fm28','#loft5','.phone4','#town12']){const x=$(layer);if(x?.open)x.close()}
+ for(const layer of ['#valley1','#fm28','#loft5','.phone4','#town12']){const x=$(layer);if(x?.open)x.close()}
  if(op.open){lastPort=port.scrollLeft;links.hidden=true}
  showRoom()
  }
@@ -53,7 +53,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  ['Nuestra historia',51,79,26,14,()=>action(0)],
  ['Radio 28 FM',52.4,48.5,11,10,()=>openRadio()],
  ['Cine para dos',88.4,36.2,16.8,17,()=>action(3)],
- ['Nuestro mundo',6.3,37,11.8,36,()=>action(1)],
+ ['San Fabián',6.3,37,11.8,36,valley],
  ['Álbum',21,28.5,11,14,()=>action(2)],
  ['Calendario',31.3,31.7,5,9,()=>action(7)],
  ['Computador',25.3,46.5,10,11,()=>computer()],
@@ -79,12 +79,11 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const title=el('div',links,'','title28');el('strong',title,extra?'Más opciones':'Accesos rápidos');btn(title,extra?'‹ Volver':'Cerrar',()=>extra?shortcuts():links.hidden=true)
  const g=el('div',links,'','grid28')
  if(!extra){
- const v=btn(g,'Nuestro Mundo · San Fabián',valley)
- v.style.cssText='grid-column:1/-1;background:#d7efbc;color:#102421;text-align:center'
+ const items=[['San Fabián',valley],['La isla',()=>play5.click()],['Pueblo',()=>action(1)],['Arcade',()=>town('games')],['Nuestra historia',()=>action(0)],['Cine para dos',()=>action(3)],['Agenda',()=>window.phone4?.('Agenda')],['Messenger',chat],['Celular',()=>window.phone4?.()],['Árbol',()=>town('tree')],['Más opciones',()=>shortcuts(true)]]
+ for(const [t,fn] of items)btn(g,t,()=>{links.hidden=true;fn()})
+ return
  }
- const items=extra?spots.slice(7):spots.slice(0,7)
- for(const [t,,,,,fn] of items)btn(g,t,fn)
- if(!extra){btn(g,'Más opciones',()=>shortcuts(true));return}
+ for(const [t,,,,,fn] of spots.slice(5))btn(g,t,fn)
  for(const [t,fn] of [['Vestidor',()=>town('closet')],['Clima',climate],['Avatares',pose],['Tienda',()=>town('market')],['La casita',()=>town('house',6)],['Cápsulas',()=>town('capsules')],['Nuestro año',()=>action(8)],['Ajustes',()=>action(6)],['Los dos',()=>town('social',7)],['Menú clásico',classic]])btn(g,t,fn)
  }
  function valley(){
@@ -99,6 +98,24 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const role=link().who||'guest',slot='valley1-'+role
  const post=(valley,value)=>frame.contentWindow?.postMessage({valley,value},location.origin)
  const current=()=>role===(link().who||'guest')&&role!=='guest'?window.isla4:null
+ const cover=()=>post('covered',Array.from(d.querySelectorAll('dialog[open]')).some(x=>x!==op&&x!==modal))
+ const layers=d.defaultView?new MutationObserver(cover):null
+ layers?.observe(d.body,{subtree:true,attributes:true,attributeFilter:['open']})
+ const playerState=()=>post('player',{playing:!audio.paused,title:sound.snapshot().title||'Radio 28 FM'})
+ audio.addEventListener('playing',playerState);audio.addEventListener('pause',playerState)
+ let pulse40=0
+ let pendingPhoto=false
+ async function saveShot(blob){
+ if(pendingPhoto||!(blob instanceof Blob)||blob.type!=='image/png'||blob.size>6000000)return
+ pendingPhoto=true
+ try{
+ const id=Date.now()+'-'+crypto.randomUUID(),data=await seal('postcard/'+id,await blob.arrayBuffer())
+ const store=await postcards()
+ await store([{id,...data}])
+ post('shot','Foto guardada · Solo en este navegador')
+ }catch{post('shot','No se pudo guardar. Prueba Descargar.')}
+ finally{pendingPhoto=false}
+ }
  const partner=value=>value?.layout?post('layout',value.layout):post('partner',value)
  const receive=e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin||!modal.open)return
@@ -106,11 +123,25 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(valley==='ready'){
  const local=read(slot,null),cloud=api?.state()?.valley1
  post('init',{role:role==='c'?1:0,peer:api?.peer?.()?.valley1?.life?.room,save:cloud?.at>(local?.at||0)?cloud:local})
- close.hidden=true;frame.focus()
+ close.hidden=true;frame.focus();playerState()
  }else if(valley==='exit')modal.close()
  else if(valley==='position'&&Number.isFinite(value?.x)&&Number.isFinite(value?.y))api?.send({valley1:value})
  else if(valley==='layout'&&value?.items?.length===8)api?.send({valley1:{layout:value}})
+ else if(valley==='shot')saveShot(value)
+ else if(valley==='postcards')window.phone4?.('Postales')
+ else if(valley==='party'){
+ clearInterval(pulse40)
+ if(value&&!reduced)pulse40=setInterval(()=>{
+ if(d.hidden||audio.paused||!modal.open)return
+ const data=sound.levels();post('beat',((data[0]||0)+(data[1]||0))/510)
+ },125)
+ }
  else if(valley==='radio')openRadio()
+ else if(valley==='power')power()
+ else if(valley==='next'){if(!skipCue(1))advance()}
+ else if(valley==='place'&&['games','gallery','cinema','tree','mail','transport','restaurant','atlas','dates','social','plaza','closet','capsules'].includes(value)){
+ window.town28?.(value)
+ }
  else if(valley==='save'&&value&&Array.isArray(value.decor)){
  const snapshot={at:Date.now(),x:value.x,y:value.y,flowers:value.flowers,decor:value.decor.slice(0,3),zoom:value.zoom,life:value.life}
  write(slot,snapshot)
@@ -118,12 +149,12 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  }
  }
  modal.onclose=()=>{
- current()?.send({valley1:null});window.removeEventListener('message',receive)
+ layers?.disconnect();clearInterval(pulse40);audio.removeEventListener('playing',playerState);audio.removeEventListener('pause',playerState);current()?.send({valley1:null});window.removeEventListener('message',receive)
  if(window.partnerValley1===partner)delete window.partnerValley1
- modal.remove();menu52.focus({preventScroll:true})
+ modal.remove();if(op.open)menu52.focus({preventScroll:true})
  }
  window.partnerValley1=partner;window.addEventListener('message',receive)
- frame.src='./mundo/index.html?v=30';modal.showModal()
+ frame.src='./mundo/index.html?v=40';modal.showModal()
  }
  function computer(){
  links.dataset.chat='';links.replaceChildren();links.hidden=false
@@ -155,6 +186,13 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const toggle=btn(mini,'▶︎',()=>power());toggle.setAttribute('aria-label','Reproducir o pausar radio')
  const tune=btn(mini,'Radio 28 FM',()=>openRadio())
  const next=btn(mini,'»',()=>{if(!skipCue(1))advance()});next.setAttribute('aria-label','Siguiente canción')
+ const dock=el('div',foot,'','dock40')
+ dock.setAttribute('role','navigation');dock.setAttribute('aria-label','Secciones')
+ for(const [name,icon,fn] of [['Inicio','⌂',()=>{links.hidden=true;center()}],['Mundo','◈',valley],['Recuerdos','▧',()=>town('gallery',2)],['Radio','♫',()=>openRadio()]]){
+ const tab=btn(dock,name,()=>{links.hidden=true;fn()})
+ const mark=el('b',tab,icon);mark.setAttribute('aria-hidden','true')
+ }
+ const agenda=btn(nav,'Agenda',()=>window.phone4?.('Agenda'),'agenda40')
  const topBack=btn(op,'‹ Nuestro hogar',showRoom,'toCabin28')
  function classic(){links.hidden=true;room.hidden=true;op.classList.remove('atHome28');musicMode(false)}
  home.textContent='⌂ Hogar';home.setAttribute('aria-label','Volver al hogar')
@@ -188,7 +226,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  if(d.defaultView){
  const observer=new ResizeObserver(()=>{if(op.open&&!room.hidden)measure()});observer.observe(port)
  room.addEventListener('click',e=>{
- if(!links.hidden&&!links.contains(e.target)&&!nav.contains(e.target)){
+ if(!links.hidden&&!links.contains(e.target)&&!nav.contains(e.target)&&!foot.contains(e.target)){
  e.stopPropagation();e.preventDefault();links.hidden=true
  }
  },true)
@@ -233,6 +271,26 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const chooseDJ=el('input',dialog);chooseDJ.type='file';chooseDJ.accept='.zip,.dia28,application/zip,application/octet-stream';chooseDJ.hidden=true
  const askDJ=()=>{chooseDJ.value='';chooseDJ.click()}
  const djButton=btn(djBtns,'Sesión DJ',()=>startDJ()),ownButton=btn(djBtns,'Mis canciones',()=>{if(!poolFor(9).length)return askDJ();selectStation(9)}),install=btn(djBtns,'Cargar ZIP',askDJ)
+ const mixerButton=btn(djBtns,'Cabina',async()=>{
+ if(live)return say('Sal de «En pareja» para mezclar localmente.')
+ const list=library().filter(t=>!t.cues&&(t.extra||String(window.localTracks[t.id]).startsWith('blob:')))
+ if(list.length<2)return say('Cabina necesita dos pistas privadas. Carga tu ZIP o importa música.')
+ mixerButton.disabled=true
+ try{
+ const {decks}=await import('./estudio.js')
+ if(!dialog.open||live)return
+ ++seq;auto=false
+ if(sound.snapshot().enabled)await sound.toggle()
+ if(!dialog.open||live||sound.snapshot().enabled||!audio.paused)return say('Pausa la radio antes de abrir la cabina.')
+ decks({list,primary:audio,master:()=>+vol.value/100,reduced,load:async t=>{
+ if(t.extra)return new Blob([await unseal(t.id,{iv:t.content.iv,body:await t.content.body.arrayBuffer()})],{type:t.type})
+ const url=window.localTracks[t.id]
+ if(!String(url).startsWith('blob:'))throw Error()
+ return (await fetch(url)).blob()
+ }})
+ }catch{say('La cabina no se pudo iniciar. Prueba nuevamente.')}
+ finally{mixerButton.disabled=false}
+ })
  const seekRow=q('.seekDJ'),elapsed=el('span',seekRow,'0:00'),seek=el('input',seekRow),duration=el('span',seekRow,'0:00')
  seek.type='range';seek.step='0.1';seek.min='0';seek.value='0';seek.setAttribute('aria-label','Posición de la canción')
  const colors=['#fbd87d','#5ee8dd','#ffa76e','#cfb8ff','#fab2d8','#bad998','#ffa291','#ffbb6c','#7dd4ff']
@@ -496,6 +554,12 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  persist();render();animate();broadcast()
  })
  sound.subscribe(()=>{status();animate()})
+ let storage40
+ const postcards=()=>storage40??=db10('postcards40').catch(e=>{storage40=null;throw e})
+ window.postcards40=async()=>{
+ const store=await postcards(),rows=await store()
+ return rows.reverse().map(row=>({date:new Date(Number(row.id.split('-')[0])),load:async()=>new Blob([await unseal('postcard/'+row.id,row)],{type:'image/png'})}))
+ }
  const enc=new TextEncoder()
  const codec=(id,iv)=>({name:'AES-GCM',iv,additionalData:enc.encode('fm28/'+id)})
  async function seal(id,data){

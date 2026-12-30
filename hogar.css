@@ -335,3 +335,37 @@
  #fm28 .song28 button:first-child{min-width:0}
  #fm28 .song28 button+button{flex:none}
 }
+
+/* Cuatro destinos estables. Las acciones secundarias quedan en el menú. */
+#opening .cabin28 .foot28 :is(.play5,.launch4),#opening .cabin28 .nav28 .mail3{display:none}
+#opening .cabin28 .dock40{display:flex;align-items:stretch;gap:5px;pointer-events:auto;flex:0 1 448px}
+#opening .cabin28 .dock40 button{flex:1;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:3px;background:transparent;padding:3px 5px;min-height:48px;font:600 12px system-ui;color:#eeeede;border:0}
+#opening .cabin28 .dock40 button:first-child{color:#c9efad;background:#c9efad14}
+#opening .cabin28 .dock40 b{font:20px/1 Georgia}
+#opening .cabin28 .dock40 button:hover{background:#c9efad22}
+#opening .cabin28 .foot28 .deck28{margin-left:auto}
+#opening .cabin28 .foot28>span{flex:1;min-width:0}
+#opening .cabin28 .nav28 .agenda40{color:#d4edb9}
+@media(max-width:940px){
+#opening .cabin28 .foot28>span{display:none}
+#opening .cabin28 .foot28 .dock40{flex:1}
+}
+@media(max-width:640px){
+#opening .cabin28 .foot28 .deck28{max-width:46px;flex:0 0 46px}
+#opening .cabin28 .foot28 .deck28 button:not(:first-child),#opening .cabin28 .nav28 .agenda40{display:none}
+#opening .cabin28 .dock40{gap:1px}
+#opening .cabin28 .dock40 button{font-size:11px;padding-inline:2px}
+}
+#mix40{width:min(94vw,580px);max-height:92dvh;box-sizing:border-box;border:1px solid #c4f3bc44;border-radius:23px;background:linear-gradient(135deg,#143a35,#0c1c21);color:#fffaed;padding:clamp(14px,4vw,28px);font:500 14px/1.5 system-ui}
+#mix40::backdrop{background:#06191ae6}
+#mix40 :is(header,.mixbuttons,.dualmix){display:flex;gap:9px;align-items:center;justify-content:space-between;position:static}
+#mix40 strong{font:26px Georgia}
+#mix40 .dualmix section{flex:1;min-width:0;padding:12px;background:#0a201f;border-radius:16px;display:grid;gap:11px;grid-template-columns:minmax(0,1fr);color:#d5f2a9}
+#mix40 .dualmix section+section{color:#ffbf92}
+#mix40 :is(button,select){font:600 14px system-ui;min-height:44px;cursor:pointer;border-radius:12px;color:#fff9db;background:#295049;border:1px solid #ffffea22;padding:8px;max-width:100%}
+#mix40 button[aria-pressed=true]{background:#ccefb1;color:#16372b}
+#mix40 :is(input,meter){width:100%;accent-color:#c2f0a9;margin:0}
+#mix40 label{display:block;margin:18px 0 10px}
+#mix40 input{height:36px}
+#mix40 [role=status]{min-height:3em;color:#ffdb9e}
+#mix40 :disabled{opacity:.55}

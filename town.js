@@ -274,7 +274,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  const v=invite;p('Invitación · '+v.type)
  list([['Aceptar',()=>{invite=null;send({yes:v.id});join(v,false)},true],['Ahora no',()=>{invite=null;send({no:v.id});social()}]])
  }
- list([['Ir a su lado',()=>{if(!other())return say('Tu pareja aún no está en el mapa');world.pos.x=remote.x;world.pos.y=remote.y;walkOut()}],['Invitar al cine',()=>ask('cine')],['Escuchar juntos',()=>window.openFM28?window.openFM28(true):ask('radio')],['Gato en línea',()=>ask('gato')],['Puzzle en pareja',()=>ask('puzzle')],['Cocinar juntos',()=>ask('cocina')],['Perfil y fotos',()=>old(7)]])
+ list([['Ir a su lado',()=>{if(!other())return say('Tu pareja aún no está en el mapa');world.pos.x=remote.x;world.pos.y=remote.y;walkOut()}],['Invitar al cine',()=>ask('cine')],['Escuchar juntos',()=>window.openFM28?window.openFM28(true):ask('radio')],['Minigolf en pareja',()=>ask('golf')],['Escape en pareja',()=>ask('escape')],['Gato en línea',()=>ask('gato')],['Puzzle en pareja',()=>ask('puzzle')],['Cocinar juntos',()=>ask('cocina')],['Perfil y fotos',()=>old(7)]])
  if(synced)btn('Desconectar reproducción',()=>{end();social()})
  if(who==='j')btn('Crear misión',()=>{panel('Misión de hoy');const b=node('select');for(const t of [28,60,100])node('option',t+' XP',b).value=t
  list(['Gana una partida','Regala una flor'].map((title,kind)=>[title,()=>{s.mission={id:Date.now(),kind,title,xp:+b.value,date:calendar().stamp};save();say('Lista para sincronizar')}]))})
@@ -300,7 +300,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  if(Number.isFinite(v.x)&&Number.isFinite(v.y)&&free(v.x,v.y)&&Array.isArray(v.look)){remote={...v,time:Date.now()};if(veil.hidden)world.wake()}
  if(v.emote&&dlg.open)say(names[1-side]+'  '+v.emote)
  if(v.home||v.farm)merge(v)
- if(v.invite&&['cine','radio','gato','puzzle','cocina'].includes(v.invite.type)){
+ if(v.invite&&['cine','radio','gato','puzzle','cocina','escape','golf'].includes(v.invite.type)){
  invite=v.invite;q('.duo').textContent='Invitación'
  if(dlg.open){if(active==='Los dos')social();say('Invitación · Abre «Los dos»')}
  else {map.textContent='Invitación';setTimeout(()=>map.textContent='Mundo',45000)}
@@ -322,7 +322,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  try{live=await connect(pair,receive,ok=>{online=ok;if(ok)send({present:true});else remote=null})}catch{online=false}
  }
  function games(){panel('Arcade');p('Jueguen en esta pantalla o inviten desde «Los dos».');list([
- ...Object.entries({gato:'Gato',puzzle:'Puzzle',cocina:'Cocina',laberinto:'Laberinto',tesoro:'Tesoro',pesca:'Pesca',carrera:'Carrera',ping:'Ping pong',fogata:'Fogata'}).map(([k,t])=>[t,()=>game(k)]),['Salón · Nuevos juegos',()=>window.isla4.play()],['Arcade de la plaza',()=>visit6('arcade')],['11 clásicos',()=>old(3)],['Los dos',social]])}
+ ...Object.entries({golf:'Minigolf',escape:'Escape del sur',gato:'Gato',puzzle:'Puzzle',cocina:'Cocina',laberinto:'Laberinto',tesoro:'Tesoro',pesca:'Pesca',carrera:'Carrera',ping:'Ping pong',fogata:'Fogata'}).map(([k,t])=>[t,()=>game(k)]),['Salón · Nuevos juegos',()=>window.isla4.play()],['Arcade de la plaza',()=>visit6('arcade')],['11 clásicos',()=>old(3)],['Los dos',social]])}
  function game(type,id=null,leader=true){
  panel('Arcade',id?'En línea':'En este dispositivo','game51',null);match=id
  gameObj=arcade({type,id,leader,names:leader===!side?names:[...names].reverse(),node,p,btn,board,paper,list,entries,send:v=>send({...v,match:id}),won:()=>{annual().games++;s.wins++;award('Partida completada',40,8)},back:games})

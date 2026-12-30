@@ -50,7 +50,7 @@ export function mount(h){
  W.phone4=show
  const apps=[
  ['✉','Messenger'],['♫','Radio',()=>openRadio()],['⚄','Salón',launch(()=>I().play())],['⌖','Mapa',visit('atlas')],
- ['◉','Cámara'],['▧','Fotolog'],['♢','Paint'],['♡','Citas'],['☀','Casa'],['❀','Jardín'],['▦','Calendario',visit('dates')],['◈','Tienda'],
+ ['▧','Postales'],['◉','Cámara'],['▧','Fotolog'],['♢','Paint'],['♡','Citas'],['☀','Casa'],['❀','Jardín'],['▦','Calendario',visit('dates')],['◈','Tienda'],
  ['✦','Perfil'],['✎','Notas'],['◫','Carpetas'],['♬','Listas'],['✧','Misiones',visit('quests')],['◷','Cápsulas',visit('capsules')],['♙','Contactos',visit('social')],['♻','Papelera']]
  function desktop(){
  const cal=calendar()
@@ -61,6 +61,7 @@ export function mount(h){
  const tick=()=>{if(!shell.open||d.hidden)return;refresh();const delta=Math.max(0,Math.floor((Date.now()-Date.parse('2026-07-28T00:00:00-04:00'))/1000))
  counter.textContent=Math.floor(delta/86400)+' días · '+[Math.floor(delta/3600)%24,Math.floor(delta/60)%60,delta%60].map(v=>String(v).padStart(2,'0')).join(':')+' juntos'}
  tick();const timer=setInterval(tick,1000);clean=()=>clearInterval(timer)
+ button('Nuestra agenda  ·  Hoy, metas y viajes',()=>show('Agenda'))
  const g=grid()
  for(const [icon,t,f] of apps){const b=button('',f||(()=>show(t)),g);el('span',b,icon+'︎').setAttribute('aria-hidden','true');el('small',b,t)}
  button('♥ '+me().coins+'   ·   Banco de corazones',()=>show('Tienda'))
@@ -255,7 +256,106 @@ export function mount(h){
  button('Guardar postal',()=>{if(!img.complete||!img.naturalWidth)return;const link=d.createElement('a');link.download='Postal-'+day()+'.png';link.href=a.toDataURL();link.click()})
  button('Fotografiar la isla',visit('camera'))
  }
- const pages={Messenger:()=>chat(body,visit('social')),Cámara:booth,Perfil:profile,Casa:house,Tienda:shop,Carpetas:folders,Jardín:garden,Paint:paint,Fotolog:()=>journal('pic'),Papelera:()=>journal('trash'),Notas:()=>journal('note'),Citas:()=>journal('date'),Listas:lists}
+ let section='Hoy'
+ async function agenda(){
+ const snapshot=me(),other=friend(),today=day(),stamp=today.slice(0,7),otherName=names[1-I().side()]
+ const rail=el('div',body,'','rail40')
+ for(const name of ['Hoy','Metas','Deseos','Viajes','Mes']){
+ const b=button(name,()=>{section=name;show('Agenda')},rail)
+ b.setAttribute('aria-pressed',String(name===section))
+ }
+ let all
+ try{
+ all=[...(await unpack(snapshot.book4)).map(x=>({...x,mine:true})),...(await unpack(other?.book4)).map(x=>({...x,mine:false}))].filter(x=>!x.trash)
+ }catch{return setTip('No se pudo abrir la agenda cifrada.')}
+ if(!shell.open||active!=='Agenda'||snapshot!==me()||rail.parentNode!==body)return
+ const dates=all.filter(x=>x.type==='date'&&x.day>=today).sort((a,b)=>a.day.localeCompare(b.day))
+ const mark=(x)=>x.mine?'Tú':otherName
+ const dateLabel=v=>v.split('-').reverse().join(' · ')
+ const card=()=>el('article',body,'','agenda40')
+ if(section==='Hoy'){
+ const box=card(),first=dates[0],days=first?Math.round((Date.parse(first.day)-Date.parse(today))/86400000):0
+ el('small',box,first?(days===0?'HOY':days===1?'MAÑANA':'EN '+days+' DÍAS'):'PRÓXIMA CITA')
+ el('h3',box,first?.t||'¿Qué hacemos juntos?')
+ if(first)el('p',box,dateLabel(first.day)+' · '+mark(first))
+ button('Ruleta y citas',()=>show('Citas'),box)
+ button('Calendario',visit('dates'),box)
+ dates.slice(1,4).forEach(x=>p(dateLabel(x.day)+' · '+x.t))
+ const feel=all.filter(x=>x.day===today&&x.type==='mood')
+ p('¿Cómo estás hoy?')
+ const moods=el('div',body,'','rail40')
+ for(const t of ['Feliz','Tranqui','Cansado/a','De bajón']){
+ const b=button(t,()=>edit(a=>{
+ const v=a.find(x=>x.day===today&&x.type==='mood'&&!x.trash)
+ if(v)v.t=t
+ else a.unshift({id:Date.now(),day:today,type:'mood',t})
+ }),moods)
+ b.setAttribute('aria-pressed',String(feel.some(x=>x.mine&&x.t===t)))
+ }
+ const theirs=feel.find(x=>!x.mine)
+ if(theirs)p(otherName+' · '+theirs.t)
+ button('Árbol de los dos',visit('tree'))
+ button('Cápsulas del tiempo',visit('capsules'))
+ }else if(section==='Mes'){
+ const months=[...new Set([stamp,...all.map(x=>x.day.slice(0,7))])].sort().reverse()
+ for(const m of months){
+ const v=all.filter(x=>x.day.startsWith(m)),box=card()
+ el('small',box,m.split('-').reverse().join(' / '))
+ el('h3',box,v.filter(x=>x.type==='date').length+' citas · '+v.filter(x=>x.done).length+' logros')
+ el('p',box,v.filter(x=>x.type==='mood').length+' estados de ánimo · '+v.filter(x=>x.type==='pic').length+' comentarios')
+ }
+ button('Resumen del año',visit('stats'))
+ }else{
+ const type=({Metas:'goal',Deseos:'wish',Viajes:'trip'})[section]
+ const field=input(({goal:'¿Qué quieren lograr?',wish:'Algo que les encantaría hacer',trip:'Lugar por conocer'})[type],86)
+ button('Agregar',()=>{const t=field.value.trim();if(!t)return setTip('Escribe algo primero.');edit(a=>a.unshift({id:Date.now(),day:today,t,type}))})
+ const rows=all.filter(x=>x.type===type).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||b.id-a.id)
+ p(rows.filter(x=>x.done).length+' de '+rows.length+(type==='trip'?' visitados':' completados'))
+ if(type==='trip')button('Explorar los lugares de nuestra historia',visit('atlas'))
+ for(const x of rows){
+ const box=card()
+ el('small',box,mark(x)+' · '+dateLabel(x.day))
+ el('h3',box,(x.done?'✓ ':'')+x.t)
+ const change=f=>edit(a=>{const v=a.find(y=>y.id===x.id&&y.type===type);if(v)f(v)})
+ if(x.mine){
+ button(x.done?'Reabrir':type==='trip'?'Ya fuimos':'Cumplido',()=>change(v=>{v.done=!v.done}),box)
+ button('A papelera',()=>change(v=>v.trash=true),box)
+ }
+ }
+ }
+ button('Actualizar',()=>show('Agenda'))
+ setTip(link().who?'Compartido por perfil · Cada uno edita sus planes':'Solo en este dispositivo')
+ }
+ async function album40(){
+ const wrap=el('article',body)
+ let index=0,url='',generation=0
+ clean=()=>{generation++;if(url)URL.revokeObjectURL(url)}
+ try{
+ const rows=await W.postcards40()
+ if(!wrap.isConnected)return
+ if(!rows.length){p('Usa Modo foto en San Fabián y elige Guardar aquí.');return}
+ const count=el('small',wrap),img=el('img',wrap)
+ const move=async n=>{
+ const ticket=++generation
+ index=(n+rows.length)%rows.length
+ const item=rows[index]
+ try{
+ const blob=await item.load()
+ if(ticket!==generation||!wrap.isConnected)return
+ if(url)URL.revokeObjectURL(url)
+ url=URL.createObjectURL(blob)
+ img.src=url;img.alt='Postal de San Fabián '+(index+1)
+ count.textContent=(index+1)+' de '+rows.length+' · '+item.date.toLocaleDateString('es-CL')
+ }catch{setTip('No se pudo leer esta postal.')}
+ }
+ button('‹ Anterior',()=>move(index-1),wrap)
+ button('Siguiente ›',()=>move(index+1),wrap)
+ button('Descargar PNG',()=>{if(!url)return;const a=d.createElement('a');a.href=url;a.download='Postal-'+Date.now()+'.png';a.click()})
+ p('Postales cifradas en este navegador. Descarga las que quieras conservar antes de borrar datos.')
+ move(0)
+ }catch{setTip('No se pudo abrir el álbum local.')}
+ }
+ const pages={Postales:album40,Agenda:agenda,Messenger:()=>chat(body,visit('social')),Cámara:booth,Perfil:profile,Casa:house,Tienda:shop,Carpetas:folders,Jardín:garden,Paint:paint,Fotolog:()=>journal('pic'),Papelera:()=>journal('trash'),Notas:()=>journal('note'),Citas:()=>journal('date'),Listas:lists}
  // A single source, filters before the existing master fader and analyser.
  const bands=[60,230,910,3600,12000],levels=read('bands4',[0,0,0,0,0]);let filters=[],context,preamp
  function eq(){

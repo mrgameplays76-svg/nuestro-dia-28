@@ -9,6 +9,69 @@ export function arcade({type,id,leader,names,node,p,btn,board,paper,list,entries
  move++;if(!done)refresh()
  }
  const next=()=>id?(turn()?'Tu turno':'Turno de tu pareja'):names[move%2]
+ if(type==='escape'){
+ const puzzles=[
+ ['La caja de la guantera','Se conocieron un 21. Sumen los días de sus dos cumpleaños.',[21,24,28,31],28],
+ ['La entrada rasgada','El cine abre el 29 de julio. ¿Qué clave escribe primero el día y después el mes?',['0729','2907','2908','2807'],'2907'],
+ ['La puerta del sur','El viaje fue el 04 de diciembre. Retrocedan tantos días como mandos azules había en la salida de juegos.',['01 dic','02 dic','03 dic','04 dic'],'02 dic']]
+ const clue=p(''),keys=board(2),buttons=Array.from({length:4},(_,i)=>btn('',()=>play(i),keys))
+ let stage=0,lives=4
+ refresh=()=>{
+ const [label,text,options]=puzzles[stage]
+ msg.textContent=next()+' · '+label+' · '+'♥'.repeat(lives)
+ clue.textContent=text
+ buttons.forEach((b,i)=>{b.textContent=options[i];b.disabled=!turn()})
+ }
+ apply=i=>{
+ if(!Number.isInteger(i)||i<0||i>3)return false
+ const [, ,options,answer]=puzzles[stage]
+ if(options[i]===answer)stage++;else lives--
+ if(!lives||stage===3){finish(lives?'¡Abrieron la cabaña!':'Se cerró la caja. Vuelvan a intentarlo.',!!lives);keys.hidden=true;clue.hidden=true}
+ return true
+ }
+ }else if(type==='golf'){
+ const cv=node('canvas','',paper,'screen12'),c=cv.getContext('2d')
+ cv.width=600;cv.height=300;c.scale(2,2)
+ const walls=[[110,9,122,88],[181,62,193,141]],ball=[35,110],hole=[265,38]
+ const range=(title,min,max,val)=>{
+ const label=node('label',title+' ',paper),out=node('strong','',label),slider=node('input','',label)
+ Object.assign(slider,{type:'range',min,max,value:val})
+ slider.style.cssText='display:block;width:100%;padding:0;touch-action:pan-y'
+ slider.setAttribute('aria-label',title)
+ slider.oninput=()=>{out.textContent=slider.value;paint()};out.textContent=val;return slider
+ }
+ const angle=range('Dirección en grados',-180,180,-15),power=range('Potencia',10,100,58)
+ const hit=btn('Golpear',()=>play([+angle.value,+power.value]))
+ function paint(){
+ const [x,y]=ball,a=+angle.value*Math.PI/180
+ c.fillStyle='#102f2b';c.fillRect(0,0,300,150)
+ for(let i=0;i<10;i++){c.fillStyle=i%2?'#477d57':'#52895f';c.fillRect(9+i*28,9,28,132)}
+ for(const [l,t,r,b] of walls){c.fillStyle='#edc687';c.fillRect(l,t,r-l,b-t)}
+ c.fillStyle='#142921';c.beginPath();c.arc(...hole,8,0,7);c.fill()
+ c.fillStyle='#fff5d5';c.fillRect(265,16,1,22);c.fillStyle='#fa825b';c.fillRect(266,16,13,7)
+ c.fillStyle='#fdf4b1'
+ for(let i=9;i<+power.value*.56;i+=5)c.fillRect(x+i*Math.cos(a),y+i*Math.sin(a),2,2)
+ c.fillStyle='white';c.beginPath();c.arc(x,y,4,0,7);c.fill()
+ }
+ refresh=()=>{paint();hit.disabled=!turn();msg.textContent=next()+' · Golpe '+(move+1)+' de 12'}
+ p('Una pelota, dos jugadores. Lleven la pelota juntos hasta la bandera. 0° apunta a la derecha y −90° hacia arriba.')
+ apply=v=>{
+ if(!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger)||Math.abs(v[0])>180||v[1]<10||v[1]>100)return false
+ const a=v[0]*Math.PI/180
+ let vx=Math.cos(a),vy=Math.sin(a),goal=false
+ for(let i=0;i<v[1]*1.8;i++){
+ const blocked=(x,y)=>x<13||x>285||y<13||y>137||walls.some(([l,t,r,b])=>x>l-4&&x<r+4&&y>t-4&&y<b+4)
+ if(blocked(ball[0]+vx,ball[1]))vx*=-1
+ ball[0]+=vx
+ if(blocked(ball[0],ball[1]+vy))vy*=-1
+ ball[1]+=vy
+ if(Math.hypot(ball[0]-hole[0],ball[1]-hole[1])<8){goal=true;break}
+ }
+ paint()
+ if(goal||move>=11){hit.disabled=true;finish(goal?'¡Dentro en '+(move+1)+' golpes!':'Se acabaron los golpes',goal)}
+ return true
+ }
+ }else
  if(type==='gato'){
  const grid=board(3),a=Array(9).fill(''),cells=a.map((_,i)=>btn('',()=>play(i),grid))
  refresh=()=>msg.textContent=next()+' · '+(move%2?'○':'×')

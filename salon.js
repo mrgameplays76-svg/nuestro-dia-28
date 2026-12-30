@@ -46,9 +46,48 @@ export function salon({paper,node,p,btn,list,board,names,entries,read,write,send
  }
  function menu(){
  screen('Salón de juegos');msg.textContent='En este dispositivo · '+names.map((x,i)=>x+' '+scores[i]).join(' / ')
- list([['Ajedrez',royal],['Bingo',bingo],['Flota oculta',navy],['Mesa de pool',pool],['Último color',colors],['¿Cuánto recuerdas?',quiz],['¿Me conoces?',match],['Pistas musicales',tunes],['Dibuja y adivina',()=>window.phone4?.('Paint')],['Puzzle de fotos',()=>window.town28('puzzle')]])
+ list([['Duelo de decoración',contest],['Ajedrez',royal],['Bingo',bingo],['Flota oculta',navy],['Mesa de pool',pool],['Último color',colors],['¿Cuánto recuerdas?',quiz],['¿Me conoces?',match],['Pistas musicales',tunes],['Dibuja y adivina',()=>window.phone4?.('Paint')],['Puzzle de fotos',()=>window.town28('puzzle')]])
  if(peer?.score4)p('Marcador del otro dispositivo · '+peer.score4.join(' – '))
  p('Jueguen por turnos en esta pantalla. Paint también conecta dos dispositivos. Para jugar en línea, abre Los dos en el mapa.')
+ }
+ function contest(){
+ screen('Duelo de decoración')
+ const pieces=['🪴','🛋️','🪑','🪔','🧸','📻','🛏️','🪞','🖼️']
+ const layouts=[Array(9).fill(''),Array(9).fill('')]
+ const prompt=pick(['Cabaña de invierno','Sala para bailar','Lectura y café','Noche de películas'])
+ const panel=node('div'),votes=[]
+ function round(i){
+ panel.replaceChildren();msg.textContent=names[i]+' · '+prompt
+ let selected=0
+ const choice=node('div','',panel,'grid12')
+ const options=pieces.map((icon,j)=>btn(icon,()=>{selected=j;options.forEach((b,k)=>{b.setAttribute('aria-pressed',String(k===j));b.classList.toggle('on',j===k)})},choice,j===0))
+ choice.style.gridTemplateColumns='repeat(3,1fr)'
+ const board=node('div','',panel,'board12');board.style.gridTemplateColumns='repeat(3,1fr)'
+ const cells=layouts[i].map((_,k)=>btn('·',()=>{
+ layouts[i][k]=layouts[i][k]===pieces[selected]?'':pieces[selected];cells[k].textContent=layouts[i][k]||'·'
+ },board))
+ btn('Terminé',()=>{
+ if(layouts[i].filter(Boolean).length<3){msg.textContent='Coloca al menos tres objetos';return}
+ panel.replaceChildren()
+ if(!i){msg.textContent='Pasa el dispositivo a '+names[1];btn('Empezar',()=>round(1),panel)}
+ else vote(0)
+ },panel)
+ }
+ function vote(i){
+ panel.replaceChildren()
+ msg.textContent=names[i]+' · Vota por tu favorita'
+ for(const [j,row] of layouts.entries()){
+ const card=btn('Sala '+(j+1)+'\n'+[0,3,6].map(k=>row.slice(k,k+3).map(n=>n||'▫️').join(' ')).join('\n'),()=>{
+ if(done)return
+ votes.push(j)
+ if(!i){panel.replaceChildren();msg.textContent='Pasa el dispositivo';btn('Votar',()=>vote(1),panel)}
+ else end(votes[0]===votes[1]?j:null,'· '+prompt)
+ },panel)
+ card.style.cssText='white-space:pre;line-height:1.7;width:48%;margin:1%;padding:8px'
+ }
+ }
+ p('Elige un objeto y toca una casilla. Repite para quitarlo. Cada uno prepara su sala y después votan.')
+ round(0)
  }
  function royal(){
  screen('Ajedrez')
