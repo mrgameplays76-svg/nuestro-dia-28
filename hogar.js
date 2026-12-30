@@ -52,12 +52,12 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const spots=[
  ['Nuestra historia',51,79,26,14,()=>action(0)],
  ['Radio 28 FM',52.4,48.5,11,10,()=>openRadio()],
- ['Cine para dos',88.4,37,16.8,21,()=>action(3)],
+ ['Cine para dos',88.4,36.2,16.8,17,()=>action(3)],
  ['Nuestro mundo',6.3,37,11.8,36,()=>action(1)],
- ['Álbum',21.7,29.5,13,17,()=>action(2)],
- ['Calendario',30.7,33.4,4,10,()=>action(7)],
- ['Computador',25.3,45,10,11,()=>computer()],
- ['Juegos',88.6,53.3,10,6.5,()=>action(5)],
+ ['Álbum',21,28.5,11,14,()=>action(2)],
+ ['Calendario',31.3,31.7,5,9,()=>action(7)],
+ ['Computador',25.3,46.5,10,11,()=>computer()],
+ ['Juegos',88.6,54,10,6.5,()=>action(5)],
  ['Mascota',12.4,72,12,19,()=>town('pet',6)],
  ['Sorpresas',86.6,87,12,10,()=>town('quests')],
  ['Ambiente',61.6,20.5,14,14,light]]

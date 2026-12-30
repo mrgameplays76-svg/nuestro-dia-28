@@ -77,3 +77,12 @@
  #town12 .sheet51 :is(.menu52,.group52,.map52) button{font-size:13px;padding:11px 9px}
 }
 @media(min-width:560px){#town12 .sheet51 .map52{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#town12 .bottom12 .near{white-space:normal;line-height:1.15;padding-block:5px;min-width:0}
+#town12 .top12 .rank{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-block:4px}
+@media(max-width:520px) and (max-height:460px){
+ #town12 .stick{bottom:calc(74px + env(safe-area-inset-bottom));left:12px}
+}
+@media(max-width:350px){
+ #town12 .rail button{padding-inline:7px}
+ #town12 .top12 .rank{font-size:12px}
+}

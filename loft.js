@@ -88,10 +88,10 @@ function load(){
 export function enter({api,names,night,reduced,day=()=>new Date().toISOString().slice(0,10),op}){
  const d=document,dlg=d.createElement('dialog')
  dlg.id='loft5';dlg.setAttribute('aria-label','Nuestro día 28 Online')
- dlg.innerHTML=`<header><div><small>J ✦ C　 /　 ONLINE　 05</small><strong>La casita</strong></div><button data-a="swap">Ir al club</button><button data-a="close" aria-label="Volver al inicio">Inicio</button></header>
+ dlg.innerHTML=`<header><div><small>JAVIER · CONI</small><strong>La casita</strong></div><button data-a="swap">Ir al club</button><button data-a="close" aria-label="Volver al inicio">Inicio</button></header>
  <section><canvas width="448" height="320" aria-label="Piso interactivo"></canvas></section>
- <footer><aside></aside><small role="status"></small><div><select aria-label="Elegir destino"></select><button data-a="go">Ir</button><button data-a="dance">♪ Bailar</button><button data-a="hug">♡</button></div>
- <form><input maxlength="48" aria-label="Mensaje" placeholder="Entren los dos para conversar" disabled><button disabled>Enviar</button></form></footer>`
+ <footer><aside></aside><small role="status"></small><div><select aria-label="Elegir destino"></select><button data-a="go">Ir</button><button data-a="dance" aria-label="Bailar">♪ Bailar</button><button data-a="hug" aria-label="Dar un abrazo">♡</button></div>
+ <form><input maxlength="48" aria-label="Mensaje" placeholder="Chat en pareja" disabled><button disabled>Enviar</button></form></footer>`
  d.body.append(dlg);dlg.showModal()
  const q=s=>dlg.querySelector(s),stage=q('section'),canvas=q('canvas'),status=q('footer small'),select=q('select'),input=q('input'),me=api.side(),state=api.state
  const back=d.createElement('canvas');back.width=448;back.height=320
@@ -183,7 +183,7 @@ export function enter({api,names,night,reduced,day=()=>new Date().toISOString().
  if(layout!==state().home.at)reset()
  if(now>until)pose=''
  if(t-beat>2900){task(-1);send();beat=t}
- if(input.disabled===!!both){input.disabled=q('form button').disabled=!both;input.placeholder=both?'Di algo…':'Entren los dos para conversar'}
+ if(input.disabled===!!both){input.disabled=q('form button').disabled=!both;input.placeholder=both?'Di algo…':'Chat en pareja'}
  const text=now<noticeAt?notice:(both?names[1-me]+(here?' está contigo':' en '+(club?'casa':'el club')):'En solitario')+' · '+(path.length&&intent>=0?'Hacia '+select.options[intent].text:'Toca el piso o un objeto')
  if(status.textContent!==text)status.textContent=text
  if(d.activeElement?.closest('dialog')&&d.activeElement.closest('dialog')!==dlg)return false

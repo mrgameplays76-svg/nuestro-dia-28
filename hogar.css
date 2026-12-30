@@ -143,7 +143,7 @@
 #fm28 .buttonsDJ button:first-child{background:#ffd097;color:#311f2c}
 #fm28 .buttonsDJ button[aria-pressed=true]{background:#fbe2ac;box-shadow:0 0 0 2px #ffedba55;color:#2b2630}
 #fm28 .seekDJ{color:#f6e9cc;font:12px monospace;margin:4px 0}
-#fm28 .seekDJ input{accent-color:var(--dial);width:100%;margin:0;min-height:26px;padding:0}
+#fm28 .seekDJ input{accent-color:var(--dial);width:100%;margin:0;min-height:40px;padding:0}
 #fm28 .stationsDJ summary{cursor:pointer;color:#d9e9da;font-weight:600;font-size:13px;padding:7px 0}
 #fm28 .chapter28{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid #ecd9ad19;border-radius:0;margin:0;width:100%;padding:10px;font-size:14px}
 #fm28 .chapter28>span{flex:1}
@@ -158,7 +158,7 @@
 @media(max-aspect-ratio:1/1){#opening .cabin28 .play5{bottom:calc(18% + 7px);padding:9px 14px;font-size:13px}}
 @media(max-height:500px){#opening .cabin28 .play5{top:53px;bottom:auto}}
 #loft5{position:fixed;inset:0;margin:auto;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#091d23;color:#fff3ce;font:15px/1.3 system-ui;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
-#loft5[open]{display:grid;grid-template-rows:auto minmax(160px,1fr) auto;justify-items:center}
+#loft5[open]{display:grid;grid-template-rows:auto minmax(160px,1fr) auto;grid-template-columns:minmax(0,1fr);justify-items:center}
 #loft5 :is(header,footer,section){width:min(100%,790px);position:relative;margin:0;padding:0;min-height:0;background:none;transform:none;display:block}
 #loft5 section{align-self:center;width:min(100%,(100dvh - 205px)*1.4,1000px);aspect-ratio:1.4;cursor:pointer;touch-action:manipulation}
 #loft5 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;image-rendering:pixelated;border-radius:16px}
@@ -173,7 +173,7 @@
 #loft5 input,#loft5 select{flex:1;font-size:16px}
 #loft5 form{margin:6px 0 0}
 @media(min-aspect-ratio:1.55/1) and (max-height:540px){
-#loft5[open]{grid-template-columns:1fr 290px;grid-template-rows:auto 1fr;gap:8px}
+#loft5[open]{grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr;gap:8px}
 #loft5 section{grid-area:1/1/3/2;width:min(100%,(100dvh - 24px)*1.4)}
 #loft5 footer{align-self:center}
 #loft5 footer>div{flex-wrap:wrap}
@@ -282,7 +282,7 @@
 @media(max-width:345px){#opening .cabin28 .deck28 button:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){#opening .cabin28 *{transition:none!important}}
 #opening .cabin28 .nav28 .mail3{align-content:center}
-#opening .cabin28 .stage28 .spot28:after{content:'';position:absolute;width:30px;height:30px;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#opening .cabin28 .stage28 .spot28:after{content:'';position:absolute;pointer-events:none;width:30px;height:30px;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
 #opening .cabin28 .stage28 .spot28{z-index:3}
 #opening .cabin28 .stage28 .spot28:is(:hover,:focus-visible){z-index:4}
 #opening .cabin28 .stage28 .spot28:focus-visible{outline:2px solid #fce8a1}
@@ -293,3 +293,45 @@
 #opening .cabin28 .deck28 button:first-child:hover{background:#e2f7c8}
 #opening .cabin28 .links28 .grid28 button:focus-visible{outline-offset:-2px}
 @media(max-width:345px){#opening .cabin28 .deck28 button:last-child{display:block;flex-basis:30px}#opening .cabin28 .deck28 button:nth-child(2){font-size:11px}}
+
+/* Keep touch regions inside the illustrated objects, even in a shallow room. */
+#opening .cabin28 .stage28 .spot28{min-width:min(44px,9%);min-height:min(44px,14%)}
+@media(orientation:portrait){
+ #opening .cabin28 .port28{bottom:calc(var(--bottom) + 50px)}
+ #opening .cabin28 .zones52{bottom:calc(var(--bottom) + 3px);padding:1px}
+ #opening .cabin28 .zones52 button{min-height:40px}
+}
+#loft5 :is(header,section,footer,footer>div,form,select,input){min-width:0;box-sizing:border-box}
+#loft5 header small{font-size:10px;letter-spacing:.1em}
+#loft5 [data-a=hug],#loft5 [data-a=go]{min-width:44px}
+#loft5 [data-a=hug]{font-size:20px;line-height:1}
+#loft5 input::placeholder{color:#d5e6dc;opacity:1}
+#loft5 button:focus-visible,#fm28 button:focus-visible{outline:2px solid #ffe1a6;outline-offset:1px}
+@media(max-width:420px),(min-aspect-ratio:1.55/1) and (max-height:540px){
+ #loft5 footer>div,#loft5 form{display:grid;grid-template-columns:minmax(0,1fr) 68px}
+ #loft5 :is(select,button,input){padding-inline:10px;min-height:44px}
+ #loft5 select,#loft5 input{width:100%}
+ #loft5 header div{min-width:0}
+ #loft5 strong{font-size:20px}
+}
+@media(orientation:portrait) and (max-height:520px){
+ #opening .cabin28{--top:60px;--bottom:60px}
+}
+@container (max-height:320px){
+ #opening .cabin28 .couple3 canvas{width:22px}
+ #opening .cabin28 .couple3{left:38%}
+ #opening .cabin28 .spot28:first-of-type:not(:hover):not(:focus-visible) span{opacity:0}
+}
+@media(max-height:520px) and (max-aspect-ratio:1.55/1){
+ #loft5[open]{align-content:start;grid-template-rows:auto auto auto;row-gap:6px}
+ #loft5 section{width:min(100%,max(130px,(100dvh - 292px)*1.4))}
+}
+#fm28[open]{scroll-padding-block:64px 14px}
+#fm28 .fmTop{margin-inline:-22px;padding-inline:22px}
+@media(max-width:520px){#fm28 .fmTop{margin-inline:-12px;padding-inline:12px}}
+/* One continuous list on phones, including landscape. */
+@media(max-width:640px),(max-height:520px){
+ #fm28 .library28{max-height:none;overflow:visible}
+ #fm28 .song28 button:first-child{min-width:0}
+ #fm28 .song28 button+button{flex:none}
+}

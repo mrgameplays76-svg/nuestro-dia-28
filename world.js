@@ -35,7 +35,8 @@ export function walk({q,dlg,s,side,remote,travel,atlas,read,reduced,send,season=
  if(delay>0)timeout=setTimeout(()=>{frame=requestAnimationFrame(draw)},delay)
  else frame=requestAnimationFrame(draw)
  }
- function size(){if(!dlg.open)return;z=clamp(Math.min(innerWidth/250,innerHeight/210),1.15,2.55);cv.width=Math.round(innerWidth/z);cv.height=Math.round(innerHeight/z);c.imageSmoothingEnabled=false;wake()}
+ let compact=false
+ function size(){if(!dlg.open)return;compact=innerWidth<=480;z=clamp(Math.min(innerWidth/250,innerHeight/210),1.15,2.55);cv.width=Math.round(innerWidth/z);cv.height=Math.round(innerHeight/z);c.imageSmoothingEnabled=false;wake()}
  addEventListener('resize',size)
  addEventListener('quality28',()=>{if(dlg.open){wake()}})
  addEventListener('stage28',()=>{if(!dlg.open)return;if(document.hidden||!veil.hidden)cancel();else wake()})
@@ -74,7 +75,8 @@ export function walk({q,dlg,s,side,remote,travel,atlas,read,reduced,send,season=
  if(vehicle()){c.font='27px system-ui';c.fillText(vehicle()===1?'🚲':'🚙',u,vv+4)}
  if(!reduced&&perf.particles&&weather())for(let i=0;i<(perf.level<2?17:45);i++){const rain=weather()===1;c.globalAlpha=.65;c.fillStyle='#e4f7ff';c.fillRect(X+(i*157+t/110)%cv.width,Y+(i*73+t/(rain?5:35))%cv.height,rain?1:3,rain?8:3)}
  if(!reduced&&perf.particles&&!weather())for(let i=0;i<(perf.level<2?6:16);i++){c.fillStyle=i%2?'#fff5a3':'#fffce3';c.globalAlpha=.48+.42*Math.sin(t/700+i);c.fillRect((93*i+t/140)%cv.width+X,(53*i+t/250)%cv.height+Y,2,2)}
- c.restore();const label=o?'Entrar · '+o.name:'Explorar';if(labelNode.textContent!==label)labelNode.textContent=label
+ c.restore();const action=o?'Entrar · '+o.name:'Explorar',label=o&&compact?o.name:action
+ if(labelNode.textContent!==label){labelNode.textContent=label;labelNode.setAttribute('aria-label',action)}
  }
  cv.onclick=e=>{const o=places.find(a=>{const [x,y]=project(a.x,a.y);return Math.abs(x+22-X-e.clientX/z)<72&&Math.abs(y-Y-e.clientY/z-56)<62});if(o)travel(o.i)}
  function reset(){keys.clear();joy=[0,0];stick.firstChild.style.transform=''}
