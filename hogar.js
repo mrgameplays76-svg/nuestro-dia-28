@@ -123,7 +123,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  modal.remove();menu52.focus({preventScroll:true})
  }
  window.partnerValley1=partner;window.addEventListener('message',receive)
- frame.src='./mundo/index.html?v=20';modal.showModal()
+ frame.src='./mundo/index.html?v=30';modal.showModal()
  }
  function computer(){
  links.dataset.chat='';links.replaceChildren();links.hidden=false
