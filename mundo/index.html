@@ -15,11 +15,15 @@ button:hover,button:focus-visible,button[aria-pressed=true],#act{color:#183634;b
 nav{position:fixed;right:max(12px,env(safe-area-inset-right));top:90px;max-height:calc(100% - 164px);overflow:auto;width:min(326px,94%);line-height:1.6}
 nav button{margin:4px 2px}nav p{margin:.5em 0 1em}#act{max-width:60vw}
 @media(max-width:540px),(max-height:460px){.label{font-size:17px;padding:8px 11px}small{font-size:9px;letter-spacing:.05em}header,footer{gap:5px}button{padding:8px 10px;font-size:13px}nav{top:72px;max-height:calc(100% - 140px)}#message{font-size:12px;padding:7px 12px}}
+[hidden]{display:none!important}#maker{position:fixed;bottom:max(5px,env(safe-area-inset-bottom));width:min(100%,530px);left:50%;transform:translateX(-50%);background:#123532f5;padding:6px 10px;border-radius:16px;text-align:center;font-size:13px}#maker div:last-child{display:flex;gap:4px;margin-top:4px}#maker button{flex:1;padding:5px;min-height:40px;font-size:12px}#done,#back{background:#e1f3b0;color:#15362c}nav p{margin:7px 0}nav{z-index:4}header .label{min-width:0}header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:440px){header,footer{left:6px;right:6px}header button,footer button{font-size:12px;padding-inline:7px}#maker div:last-child{display:grid;grid-template-columns:repeat(3,1fr)}.label{white-space:nowrap;font-size:15px;padding-inline:7px}#act{max-width:38vw}small{font-size:8px}}
 </style>
 <main><div id="view"></div>
-<header><div class="label">San Fabián<small id="status">Nuestro Mundo · 1.0</small></div><button id="info" aria-label="Controles y ajustes" aria-expanded="false">?</button><button id="home">‹ Inicio</button></header>
+<header><div class="label"><span id="place">San Fabián</span><small id="status">Nuestro Mundo · 2.0</small></div><button id="door">Cabaña</button><button id="info" aria-label="Controles y ajustes" aria-expanded="false">?</button><button id="home">Inicio</button></header>
 <div id="message" role="status">Preparando el valle…</div>
-<footer><button id="minus" aria-label="Alejar">−</button><button id="act">Buscar flores</button><button id="plus" aria-label="Acercar">+</button></footer>
-<nav hidden><strong>Un jardín para dos</strong><p>Recoge tres flores y llévalas a la cabaña. Después podrás decorar el jardín.</p><p>Toca el suelo para caminar o arrastra para dirigir al personaje. En teclado usa WASD o las flechas, Mayús para correr y E para interactuar.</p>
-<button id="locate">Ir a la cabaña</button><button id="perf">Ver rendimiento</button><button id="back">Seguir jugando</button></nav></main>
-<script type="module" src="game.js?v=2"></script></html>
+<footer id="tools"><button id="minus" aria-label="Alejar">−</button><button id="act">Buscar flores</button><button hidden id="decorBtn">Decorar</button><button id="plus" aria-label="Acercar">+</button></footer>
+<section hidden id="maker"><div role="status" id="warning"></div><strong id="picked"></strong><div><button id="next">Mueble ›</button><button id="rotate">Girar</button><button id="store">Guardar</button><button id="floor">Piso</button><button id="wall">Pared</button><button id="done">Listo</button></div></section>
+<nav hidden><strong>Nuestro Mundo · 2.0</strong><p id="instructions">Toca el suelo para caminar o arrastra para moverte. Usa WASD o las flechas, Mayús para correr y E para interactuar. Con mando usa el stick izquierdo y el botón inferior. En casa, toca los muebles para usarlos.</p>
+<button id="locate">Ir al jardín</button><button id="roomEdit">Decorar la casa</button><button id="hug">Enviar ♥</button>
+<p>Personaje</p><button id="look"></button><button id="hair"></button><button id="hat"></button>
+<p>Ambiente y rendimiento</p><button id="light"></button><button id="weather"></button><button id="quality"></button><button id="limit"></button><button id="perf">Ver rendimiento</button><button id="back">Seguir jugando</button></nav></main>
+<script type="module" src="game.js?v=20"></script></html>

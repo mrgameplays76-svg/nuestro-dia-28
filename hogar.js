@@ -99,18 +99,20 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  const role=link().who||'guest',slot='valley1-'+role
  const post=(valley,value)=>frame.contentWindow?.postMessage({valley,value},location.origin)
  const current=()=>role===(link().who||'guest')&&role!=='guest'?window.isla4:null
- const partner=value=>post('partner',value)
+ const partner=value=>value?.layout?post('layout',value.layout):post('partner',value)
  const receive=e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin||!modal.open)return
  const {valley,value}=e.data||{},api=current()
  if(valley==='ready'){
  const local=read(slot,null),cloud=api?.state()?.valley1
- post('init',{role:role==='c'?1:0,save:cloud?.at>(local?.at||0)?cloud:local})
+ post('init',{role:role==='c'?1:0,peer:api?.peer?.()?.valley1?.life?.room,save:cloud?.at>(local?.at||0)?cloud:local})
  close.hidden=true;frame.focus()
  }else if(valley==='exit')modal.close()
- else if(valley==='position'&&Number.isFinite(value?.x)&&Number.isFinite(value?.y))api?.send({valley1:{x:value.x,y:value.y}})
+ else if(valley==='position'&&Number.isFinite(value?.x)&&Number.isFinite(value?.y))api?.send({valley1:value})
+ else if(valley==='layout'&&value?.items?.length===8)api?.send({valley1:{layout:value}})
+ else if(valley==='radio')openRadio()
  else if(valley==='save'&&value&&Array.isArray(value.decor)){
- const snapshot={at:Date.now(),x:value.x,y:value.y,flowers:value.flowers,decor:value.decor.slice(0,3),zoom:value.zoom}
+ const snapshot={at:Date.now(),x:value.x,y:value.y,flowers:value.flowers,decor:value.decor.slice(0,3),zoom:value.zoom,life:value.life}
  write(slot,snapshot)
  if(api){api.state().valley1=snapshot;api.save()}
  }
@@ -121,7 +123,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  modal.remove();menu52.focus({preventScroll:true})
  }
  window.partnerValley1=partner;window.addEventListener('message',receive)
- frame.src='./mundo/index.html';modal.showModal()
+ frame.src='./mundo/index.html?v=20';modal.showModal()
  }
  function computer(){
  links.dataset.chat='';links.replaceChildren();links.hidden=false

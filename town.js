@@ -313,7 +313,7 @@ export function start({read,write,map,pair,sound,open,hub,entries,calendar,reduc
  }
  window.save12=()=>s
  window.restore12=a=>{if(a?.at>s.at){s={...fresh(),...a};resetGoals();save()}}
- window.peer12=a=>{if(!a)return;peer={...a};merge(a);
+ window.peer12=a=>{if(!a)return;peer={...a};merge(a);if(a.valley1?.life?.room)window.partnerValley1?.({layout:a.valley1.life.room})
  if(mergePlaza(s,a)){save();if(active==='Buzón')visit6('mail');if(dlg.open&&s.plaza6.inbox?.some(g=>!g.opened))say('Hay un regalo en el buzón')}
  if(peer.mission?.date!==calendar().stamp||who!=='c')peer.mission=null}
  window.link12=async()=>{
