@@ -250,7 +250,7 @@ function start(){
  if(t-lastNet>(walking?130:2000)){send('position',player);lastNet=t;if(walking&&t-lastStored>1600){persist();lastStored=t}}
  const target=project(player),ease=reduced?1:1-Math.exp(-dt*10)
  cam.x+=(target.x-cam.x)*ease;cam.y+=(target.y-cam.y)*ease
- if(!game&&!dirty&&!walking&&dist(cam,target)<.25&&!showPerf&&t-lastFrame<100)return
+ if(!dirty&&!walking&&dist(cam,target)<.25&&!showPerf&&t-lastFrame<100)return
  lastFrame=t;dirty=false
  const ox=Math.round(cv.width/2-cam.x),oy=Math.round(cv.height*.59-cam.y)
  c.imageSmoothingEnabled=false;c.fillStyle='#347d80';c.fillRect(0,0,cv.width,cv.height);c.drawImage(sheet,ox,oy)
@@ -301,7 +301,7 @@ function start(){
  tag.onload=()=>{
  const Phaser=(window as any).Phaser
  if(!Phaser)return
- game=new Phaser.Game({type:Phaser.CANVAS,parent:'view',canvas:cv,width:cv.width,height:cv.height,banner:false,audio:{noAudio:true},fps:{target:60,limit:60},input:{keyboard:false,mouse:false,touch:false},render:{pixelArt:true,clearBeforeRender:false},scene:{
+ game=new Phaser.Game({type:Phaser.CANVAS,parent:'view',canvas:cv,width:cv.width,height:cv.height,banner:false,audio:{noAudio:true},fps:{target:60,forceSetTimeOut:true},input:{keyboard:false,mouse:false,touch:false},render:{pixelArt:true,clearBeforeRender:false},scene:{
  create(this:any){game=this.game;cancelAnimationFrame(loop);game.events.on('postrender',()=>frame(performance.now()));size()}
  }})
  }

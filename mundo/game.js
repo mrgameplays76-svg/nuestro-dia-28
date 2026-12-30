@@ -693,7 +693,7 @@ function start() {
         const target = project(player), ease = reduced ? 1 : 1 - Math.exp(-dt * 10);
         cam.x += (target.x - cam.x) * ease;
         cam.y += (target.y - cam.y) * ease;
-        if (!game && !dirty && !walking && dist(cam, target) < .25 && !showPerf && t - lastFrame < 100) return;
+        if (!dirty && !walking && dist(cam, target) < .25 && !showPerf && t - lastFrame < 100) return;
         lastFrame = t;
         dirty = false;
         const ox = Math.round(cv.width / 2 - cam.x), oy = Math.round(cv.height * .59 - cam.y);
@@ -812,7 +812,7 @@ function start() {
             },
             fps: {
                 target: 60,
-                limit: 60
+                forceSetTimeOut: true
             },
             input: {
                 keyboard: false,
