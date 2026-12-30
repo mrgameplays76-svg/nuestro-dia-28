@@ -59,7 +59,7 @@ function instalarHogar({open,read,write,scene,sound,reduced,map,calendar,actions
  ['Computador',25.3,46.5,10,11,()=>computer()],
  ['Juegos',88.6,54,10,6.5,()=>action(5)],
  ['Mascota',12.4,72,12,19,()=>town('pet',6)],
- ['Sorpresas',86.6,87,12,10,()=>town('quests')],
+ ['Sorpresas',86.6,87,12,10,()=>town(window.save12?.().plaza6?.inbox?.some(x=>!x.opened)?'mail':'quests')],
  ['Ambiente',61.6,20.5,14,14,light]]
  const pet=el('span',stage,'','pet28')
  const format=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})

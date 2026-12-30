@@ -86,3 +86,38 @@
  #town12 .rail button{padding-inline:7px}
  #town12 .top12 .rank{font-size:12px}
 }
+/* Plaza landscapes */
+#town12 .vista6{position:relative;isolation:isolate;overflow:hidden;height:clamp(184px,31dvh,266px);margin:12px 0 18px;border-radius:20px;background:linear-gradient(#508d92,#ffd498 70%);box-shadow:inset 0 0 0 1px #ffffff20}
+#town12 .vista6 i{display:block;position:absolute;pointer-events:none}
+.vista6 .sun{width:56px;height:56px;top:14%;right:16%;border-radius:50%;background:#ffe7a6;box-shadow:0 0 40px #ffda82aa}
+.vista6 :is(.ridge,.bank,.nearby){bottom:-1px;left:0;width:100%;height:63%;background:#477268;clip-path:polygon(0 28%,13% 15%,32% 44%,54% 0,70% 36%,84% 14%,100% 46%,100% 100%,0 100%)}
+.vista6 .bank{background:#275c51;height:43%;transform:scaleX(-1)}
+.vista6 .nearby{background:#153a34;height:29%;clip-path:ellipse(85% 98% at 45% 100%)}
+#town12 .vista6.night{background:radial-gradient(1px 1px at 10px 20px,#fff,transparent) 0 0/41px 37px,linear-gradient(#121a3c,#775687)}
+.night.vista6 .sun{box-shadow:10px 6px #ffecc7;background:transparent;top:4%;right:9%;width:34px;height:34px}
+.night.vista6 .ridge{background:#343755}
+.night.vista6 .bank{background:#1e2b42}
+#town12 .vista6.sea{background:linear-gradient(#ba789a,#ffc98d 35%,#3d828a 36%,#77b8ae 47%,#fff4d3 48%,#e3b581 50%,#cf905e)}
+.sea.vista6 .ridge,.sea.vista6 .bank,.sea.vista6 .nearby{display:none}
+#town12 .vista6.cafe{background:repeating-linear-gradient(90deg,#562c210f 0 2px,transparent 2px 42px),linear-gradient(#9f5f43,#e8aa72)}
+.vista6.cafe .bank,.vista6.cafe .ridge{background:#5d3427}
+.vista6 strong{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);background:#102e2be8;color:#fff4cf;padding:8px 15px;border-radius:20px;white-space:nowrap;max-width:96%;font:600 clamp(12px,3.4vw,16px) system-ui;text-align:center}
+.vista6 :is(.tree,.cottage){position:absolute;left:50%;bottom:31%;transform:translateX(-50%);font:80px/1 system-ui;color:#ffeaca}
+#town12 .vista6 button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border-radius:50%;color:#ffefac;font-size:24px;background:#fff4b711;border:1px solid #fff5b54d}
+#town12 .sea button{background:#ffefd44d;border-color:#fff6da80;color:#73452d}
+#town12 .vista6 button:is(:hover,:focus-visible){background:#fff6dc;color:#28453d}
+#town12 .board12 .card6{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:inherit}
+#town12 .board12 button:has(.card6){position:relative}
+#town12 .song6{display:block;width:100%;margin-top:12px}
+#town12 .paper input[type=file]{width:100%;min-width:0;font-size:13px}
+#opening .shelf6{position:absolute;pointer-events:none;left:57%;top:49%;font:clamp(15px,5cqh,42px)/1 system-ui}
+#town12 .steps6{position:absolute;pointer-events:none;width:6px;height:13px;border-radius:60%;background:#82533988;transform:translate(-16px,-8px) rotate(18deg);box-shadow:10px 9px #82533988}
+#town12 .fire6{position:absolute;bottom:32%;left:67%;width:16px;height:19px;background:#ffdd77;border-radius:4px 83% 68%;box-shadow:0 0 6px 4px #fa8344,0 0 25px 9px #f9744377;transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+ #town12 .fire6{animation:glow6 1.3s ease-in-out infinite alternate}
+ #town12 .steps6{animation:foot6 1.8s both}
+ @keyframes glow6{to{transform:rotate(36deg) scale(.84);opacity:.74}}
+ @keyframes foot6{to{opacity:0}}
+}
+#opening .shelf6.waiting6{left:86.6%;top:87%;transform:translate(-50%,-140%);filter:drop-shadow(0 1px 3px #381704)}
+@media(max-width:380px){#town12 .vista6 strong{padding-inline:9px;white-space:normal;width:max-content}}

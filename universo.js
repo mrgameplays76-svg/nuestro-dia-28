@@ -22,7 +22,18 @@ export function mount(h){
  shell.oncancel=e=>{if(active){e.preventDefault();show()}}
  const title=t=>el('h2',body,t),p=t=>el('p',body,t),grid=()=>el('div',body,'','apps4'),button=(t,f,parent=body)=>btn(parent,t,f)
  function input(text,limit=100){const x=el('input',body);x.placeholder=text;x.setAttribute('aria-label',text);x.maxLength=limit;return x}
+ const shelf=el('span',stage,'','shelf6')
+ function updates(){
+ const a=me()?.plaza6,wall=a?.wall
+ const pending=a?.inbox?.some(x=>!x.opened)
+ shelf.classList?.toggle?.('waiting6',!!pending)
+ shelf.textContent=pending?'🎁':['🌷','🧸','🍫','⭐'][a?.display]||''
+ if(wall&&themes[wall.id]){theme=wall.id;shell.style.setProperty('--bg4',themes[theme])}
+ }
+ W.refreshPlaza6=updates
+ updates()
  function refresh(){
+ updates()
  if(!shell.open)return
  time.textContent=now()+'   ·   '+(link().near?'Los dos ♥':'Día 28')
  }
@@ -53,8 +64,14 @@ export function mount(h){
  const g=grid()
  for(const [icon,t,f] of apps){const b=button('',f||(()=>show(t)),g);el('span',b,icon+'︎').setAttribute('aria-hidden','true');el('small',b,t)}
  button('♥ '+me().coins+'   ·   Banco de corazones',()=>show('Tienda'))
- button('La guantera y el mapa',visit('atlas'))
- button('Cambiar fondo',()=>{write('theme4',theme=(theme+1)%themes.length);show()})
+ button('La plaza',visit('plaza'))
+ if(me().plaza6?.inbox?.some(x=>!x.opened))button('Hay un regalo para ti',visit('mail'))
+ button(link().who?'Cambiar fondo de ambos':'Cambiar fondo',()=>{
+ write('theme4',theme=(theme+1)%themes.length)
+ const a=me().plaza6??={}
+ a.wall={id:theme,at:Math.max(Date.now(),(a.wall?.at||0)+1)}
+ I().save();show()
+ })
  }
  // Each profile owns its own encrypted journal. The existing encrypted pair state carries both journals.
  const enc=new TextEncoder(),dec=new TextDecoder(),cache=new Map()
@@ -193,7 +210,7 @@ export function mount(h){
  const dates=['2026-07-29','2026-08-20','2026-09-28','2026-10-03',...Array(5).fill('2026-12-04')]
  const one=I().entries.find((e,i)=>(dates[i]||e.date)===prefix+cal.stamp.slice(7))
  if(one){p('Hace un mes · '+one.title);const img=el('img',body);img.src=one.src;img.alt=one.title}
- button('Ir al huerto',visit('farm'));button('Misiones',visit('quests'));button('La guantera',visit('atlas'))
+ button('Árbol de los dos',visit('tree'));button('Ir al huerto',visit('farm'));button('Misiones',visit('quests'));button('La guantera',visit('atlas'))
  }
  const lamps=['Guirnalda','Lámpara','Cortinas','Luces con música']
  const setLights=()=>{for(let i=0;i<4;i++)stage.classList.toggle('lamp4'+i,!!read('lamp4'+i,false))}
